@@ -3,379 +3,335 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TopbarPlus Maker — v3.5.0 Visual Builder & Luau Generator</title>
+    <title>TopbarPlus Maker v3.5.0</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <!-- Top Navbar -->
-    <nav class="navbar">
-        <div class="nav-left">
-            <div class="brand">
-                <div class="brand-logo">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="18" height="18" rx="5"/>
-                        <line x1="3" y1="9" x2="21" y2="9"/>
-                        <circle cx="8" cy="6" r="1" fill="currentColor"/>
-                        <circle cx="12" cy="6" r="1" fill="currentColor"/>
-                    </svg>
-                </div>
-                <span class="brand-title">TopbarPlus Maker</span>
-                <span class="version-pill">v3.5.0</span>
+    <!-- Minimalist Navbar -->
+    <header class="navbar">
+        <div class="nav-brand">
+            <div class="logo-dot"></div>
+            <span>TopbarPlus Maker</span>
+            <span class="badge-ver">v3.5</span>
+        </div>
+
+        <div class="nav-controls">
+            <div class="seg-control" title="Background Preview">
+                <button class="seg-btn active" onclick="setBgTheme('sky', this)">Sky</button>
+                <button class="seg-btn" onclick="setBgTheme('dark', this)">Dark</button>
+                <button class="seg-btn" onclick="setBgTheme('baseplate', this)">Grid</button>
             </div>
+            <button class="btn btn-secondary" onclick="addNewIcon()">+ Icon</button>
+            <button class="btn btn-primary" onclick="openExportModal()">Export / Studio</button>
         </div>
+    </header>
 
-        <div class="nav-center">
-            <div class="env-toggle" title="Ganti Latar Preview Roblox">
-                <button class="env-btn active" data-bg="day" onclick="setPreviewBg('day', this)">☀️ Day</button>
-                <button class="env-btn" data-bg="night" onclick="setPreviewBg('night', this)">🌙 Night</button>
-                <button class="env-btn" data-bg="studio" onclick="setPreviewBg('studio', this)">Grid</button>
-            </div>
-        </div>
+    <!-- Main Layout -->
+    <main class="app-layout">
 
-        <div class="nav-right">
-            <button class="btn btn-secondary" onclick="addNewIcon()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                <span>+ Icon</span>
-            </button>
-            <button class="btn btn-primary" onclick="openStudioModal()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span>Kirim ke Studio</span>
-            </button>
-        </div>
-    </nav>
+        <!-- TOP / LEFT: Fixed Landscape Roblox Preview Frame -->
+        <section class="preview-wrapper">
+            <div class="landscape-stage theme-sky" id="landscapeStage">
+                <div class="stage-grid"></div>
 
-    <!-- Main Split Workspace -->
-    <main class="workspace">
-
-        <!-- LEFT: Authentic Roblox TopbarPlus v3 Live Preview -->
-        <section class="preview-pane theme-day" id="previewPane">
-            <div class="sky-atmosphere"></div>
-            <div class="baseplate-grid"></div>
-
-            <!-- Roblox Topbar SafeArea (Top 12px, Left/Right 16px — exact Unibar v3 alignment) -->
-            <div class="roblox-topbar-safearea">
-                <!-- LEFT ALIGNMENT -->
-                <div class="topbar-alignment-group align-left" id="previewLeft">
-                    <!-- Roblox Official CoreGui Unibar Pill (44px height) -->
-                    <div class="roblox-core-unibar" title="Simulasi CoreGui Unibar Roblox">
-                        <div class="core-btn" title="Roblox Menu">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5.164 0L.16 18.928 18.836 24 23.84 5.072 5.164 0zm8.747 15.354l-5.219-1.417 1.399-5.29 5.22 1.418-1.4 5.289z"/></svg>
+                <!-- Roblox Topbar SafeArea (Single-row, never wraps vertically, overflows into fixedMenu pill) -->
+                <div class="rblx-topbar" id="rblxTopbar">
+                    <!-- LEFT CLUSTER -->
+                    <div class="rblx-cluster left" id="clusterLeft">
+                        <!-- 1. Standalone Roblox Tilt Menu Button (Separated!) -->
+                        <div class="rblx-core-solo" title="Roblox Menu (Standalone)">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M5.164 0L.16 18.928 18.836 24 23.84 5.072 5.164 0zm8.747 15.354l-5.219-1.417 1.399-5.29 5.22 1.418-1.4 5.289z"/>
+                            </svg>
                         </div>
-                        <div class="core-divider"></div>
-                        <div class="core-btn" title="Chat">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+
+                        <!-- 2. Unibar Pill (Menu / Chat / More grouped together!) -->
+                        <div class="rblx-unibar-pill" title="CoreGui Unibar (Chat & Controls)">
+                            <div class="unibar-slot">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                </svg>
+                            </div>
+                            <div class="unibar-sep"></div>
+                            <div class="unibar-slot">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                                    <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
+                                </svg>
+                            </div>
                         </div>
-                        <div class="core-btn" title="Unibar More">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+
+                        <!-- Dynamic Left Icons Container -->
+                        <div class="dynamic-icons" id="leftIcons"></div>
+                    </div>
+
+                    <!-- CENTER CLUSTER -->
+                    <div class="rblx-cluster center" id="clusterCenter">
+                        <div class="dynamic-icons" id="centerIcons"></div>
+                    </div>
+
+                    <!-- RIGHT CLUSTER -->
+                    <div class="rblx-cluster right" id="clusterRight">
+                        <div class="dynamic-icons" id="rightIcons"></div>
+                        <!-- Overflow fixedMenu Pill (Appears automatically when topbar width is full) -->
+                        <div class="fixed-menu-wrap" id="fixedMenuWrap" style="display:none;">
+                            <button class="tb-pill icon-only" id="fixedMenuBtn" onclick="toggleFixedMenu(event)" title="TopbarPlus Overflow Menu">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+                                </svg>
+                            </button>
+                            <div class="tb-dropdown align-right-drop" id="fixedMenuDropdown" style="display:none;"></div>
                         </div>
                     </div>
-                    <!-- User Left TopbarPlus Icons Rendered Here -->
                 </div>
 
-                <!-- CENTER ALIGNMENT -->
-                <div class="topbar-alignment-group align-center" id="previewCenter"></div>
-
-                <!-- RIGHT ALIGNMENT -->
-                <div class="topbar-alignment-group align-right" id="previewRight"></div>
-            </div>
-
-            <!-- Simulated Bound ScreenGui Preview Window -->
-            <div class="simulated-screengui" id="simScreenGui" style="display:none;">
-                <div class="sim-gui-header">
-                    <span id="simGuiTitle">ScreenGui</span>
-                    <button onclick="closeSimGui()">✕</button>
+                <!-- Simulated ScreenGui Window (when bindToggleItem is triggered) -->
+                <div class="sim-window" id="simWindow" style="display:none;">
+                    <div class="sim-window-bar">
+                        <span id="simWindowName">ScreenGui</span>
+                        <button onclick="document.getElementById('simWindow').style.display='none'">✕</button>
+                    </div>
+                    <div class="sim-window-content">
+                        Frame / ScreenGui aktif karena tombol TopbarPlus dalam state <b>Selected</b>.
+                    </div>
                 </div>
-                <div class="sim-gui-body">
-                    <p>Frame / ScreenGui terbuka karena icon diklik (<code>bindToggleItem</code> / <code>selected</code>).</p>
+
+                <!-- Bottom Strip Inside Landscape Stage -->
+                <div class="stage-footer">
+                    <div class="icon-tabs" id="iconTabs"></div>
+                    <button class="stage-add-btn" onclick="addNewIcon()">+ Tambah</button>
                 </div>
-            </div>
-
-            <!-- Floating Interactive Hint -->
-            <div class="preview-hint">
-                <span>Klik icon untuk test <b>Select / Dropdown / Menu</b> • Klik <b>+ Icon</b> untuk tambah tombol baru</span>
-            </div>
-
-            <!-- Bottom Icon Selector Strip -->
-            <div class="icon-strip">
-                <div class="icon-strip-list" id="iconStripList"></div>
             </div>
         </section>
 
-        <!-- RIGHT: Unified Editor Frame (Properties <-> Script Switcher at Top) -->
+        <!-- BOTTOM / RIGHT: Clean Unified Editor Frame -->
         <section class="editor-frame">
-            <div class="editor-topbar">
-                <!-- Mode Switcher Buttons -->
-                <div class="switcher-group">
-                    <button class="switcher-btn active" id="btnModeProps" onclick="switchMode('properties')">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-                        <span>Properties</span>
-                    </button>
-                    <button class="switcher-btn" id="btnModeScript" onclick="switchMode('script')">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                        <span>Script (Luau)</span>
-                    </button>
+            <!-- Top Switcher Bar (Properties <-> Script) -->
+            <div class="editor-nav">
+                <div class="mode-switcher">
+                    <button class="mode-btn active" id="tabProps" onclick="switchEditorTab('props')">Properties</button>
+                    <button class="mode-btn" id="tabScript" onclick="switchEditorTab('script')">Script (Luau)</button>
                 </div>
 
-                <div class="editor-topbar-actions">
-                    <button class="btn btn-ghost" onclick="duplicateCurrentIcon()" title="Duplikat Icon Terpilih">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                        <span>Duplikat</span>
-                    </button>
-                    <button class="btn btn-accent-soft" onclick="copyScript()">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
-                        <span>Copy SC</span>
-                    </button>
+                <!-- State Preview Selector (Deselected / Selected / Viewing) -->
+                <div class="state-switcher" id="stateSwitcherBox">
+                    <span class="state-label">State:</span>
+                    <button class="state-btn active" data-state="Deselected" onclick="setEditState('Deselected', this)">Deselected</button>
+                    <button class="state-btn" data-state="Selected" onclick="setEditState('Selected', this)">Selected</button>
+                    <button class="state-btn" data-state="Viewing" onclick="setEditState('Viewing', this)">Viewing</button>
                 </div>
             </div>
 
-            <!-- Editor Content Area -->
-            <div class="editor-content">
+            <!-- Editor Scroll Body -->
+            <div class="editor-body">
 
-                <!-- TAB 1: FULL TOPBARPLUS v3 PROPERTIES -->
-                <div class="props-container" id="panelProperties">
+                <!-- VIEW 1: PROPERTIES -->
+                <div class="props-view" id="viewProps">
 
-                    <!-- Section 1: Identity & Core Methods -->
-                    <div class="prop-card">
-                        <div class="prop-card-header">
-                            <span>1. Identity & Core Appearance</span>
-                            <button class="btn-delete-icon" onclick="deleteCurrentIcon()">Hapus Icon</button>
-                        </div>
-
-                        <div class="grid-2">
-                            <div class="field">
-                                <label>Variable Name (Luau)</label>
-                                <input type="text" id="pVarName" oninput="updateIconProp('varName', this.value)">
-                            </div>
-                            <div class="field">
-                                <label>Icon Name (<code>setName</code>)</label>
-                                <input type="text" id="pIconName" placeholder="Opsional (untuk getIcon)" oninput="updateIconProp('iconName', this.value)">
-                            </div>
-                        </div>
-
-                        <div class="grid-2">
-                            <div class="field">
-                                <label>Label Deselected (<code>setLabel</code>)</label>
-                                <input type="text" id="pLabel" placeholder="Kosongkan jika icon saja" oninput="updateIconProp('label', this.value)">
-                            </div>
-                            <div class="field">
-                                <label>Label Selected (opsional)</label>
-                                <input type="text" id="pLabelSelected" placeholder="Teks saat aktif/selected" oninput="updateIconProp('labelSelected', this.value)">
-                            </div>
-                        </div>
-
-                        <div class="grid-2">
-                            <div class="field">
-                                <label>Image ID Deselected (<code>setImage</code>)</label>
-                                <input type="text" id="pImage" placeholder="Contoh: 11419709766" oninput="updateIconProp('image', this.value)">
-                            </div>
-                            <div class="field">
-                                <label>Image ID Selected (opsional)</label>
-                                <input type="text" id="pImageSelected" placeholder="Ganti gambar saat diklik" oninput="updateIconProp('imageSelected', this.value)">
-                            </div>
-                        </div>
-
-                        <div class="preset-bar">
-                            <span class="preset-label">Preset Icon:</span>
-                            <button type="button" class="chip" onclick="setPresetIcon('11419709766', '🛒')">🛒 Shop</button>
-                            <button type="button" class="chip" onclick="setPresetIcon('11419713314', '⚙️')">⚙️ Settings</button>
-                            <button type="button" class="chip" onclick="setPresetIcon('11419714821', '🎒')">🎒 Inventory</button>
-                            <button type="button" class="chip" onclick="setPresetIcon('11419717444', '🎵')">🎵 Music</button>
-                            <button type="button" class="chip" onclick="setPresetIcon('11422155687', '👑')">👑 Admin</button>
-                            <button type="button" class="chip" onclick="setPresetIcon('', '')">🚫 None</button>
-                        </div>
-                    </div>
-
-                    <!-- Section 2: Layout, Alignment & Sizing -->
-                    <div class="prop-card">
-                        <div class="prop-card-header">
-                            <span>2. Layout, Alignment & Sizing</span>
-                        </div>
-
-                        <div class="grid-3">
-                            <div class="field">
-                                <label>Alignment (<code>align</code>)</label>
-                                <select id="pAlign" onchange="updateIconProp('align', this.value)">
-                                    <option value="Left">Left</option>
-                                    <option value="Center">Center</option>
-                                    <option value="Right">Right</option>
-                                </select>
-                            </div>
-                            <div class="field">
-                                <label>Order (<code>setOrder</code>)</label>
-                                <input type="number" id="pOrder" oninput="updateIconProp('order', parseInt(this.value) || 1)">
-                            </div>
-                            <div class="field">
-                                <label>Min Width (<code>setWidth</code>)</label>
-                                <input type="number" id="pWidth" placeholder="Auto (44)" oninput="updateIconProp('width', parseInt(this.value) || 0)">
-                            </div>
-                        </div>
-
-                        <div class="grid-3">
-                            <div class="field">
-                                <label>Corner Radius (px)</label>
-                                <input type="number" min="0" max="30" id="pCornerRadius" value="22" oninput="updateIconProp('cornerRadius', parseInt(this.value))">
-                            </div>
-                            <div class="field">
-                                <label>Image Scale (0.1 - 1.0)</label>
-                                <input type="number" step="0.05" min="0.1" max="1" id="pImageScale" value="0.5" oninput="updateIconProp('imageScale', parseFloat(this.value) || 0.5)">
-                            </div>
-                            <div class="field">
-                                <label>Text Font (<code>setTextFont</code>)</label>
-                                <select id="pTextFont" onchange="updateIconProp('textFont', this.value)">
-                                    <option value="BuilderSans">BuilderSans (Default)</option>
-                                    <option value="GothamBold">GothamBold</option>
-                                    <option value="FredokaOne">FredokaOne</option>
-                                    <option value="Code">Code (Mono)</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Section 3: Caption, Notice & Keybind -->
-                    <div class="prop-card">
-                        <div class="prop-card-header">
-                            <span>3. Caption, Notice & Bindings</span>
-                        </div>
-
-                        <div class="grid-2">
-                            <div class="field">
-                                <label>Caption Tooltip (<code>setCaption</code>)</label>
-                                <input type="text" id="pCaption" placeholder="Teks tooltip saat hover" oninput="updateIconProp('caption', this.value)">
-                            </div>
-                            <div class="field">
-                                <label>Caption Hint Key (<code>setCaptionHint</code>)</label>
-                                <input type="text" id="pCaptionHint" placeholder="Contoh: Enum.KeyCode.M" oninput="updateIconProp('captionHint', this.value)">
-                            </div>
-                        </div>
-
-                        <div class="grid-3">
-                            <div class="field">
-                                <label>Notify Badge (<code>notify</code>)</label>
-                                <input type="number" min="0" id="pNotice" placeholder="0" oninput="updateIconProp('notice', parseInt(this.value) || 0)">
-                            </div>
-                            <div class="field">
-                                <label>Toggle Key (<code>bindToggleKey</code>)</label>
-                                <input type="text" id="pToggleKey" placeholder="Contoh: M atau Tab" oninput="updateIconProp('toggleKey', this.value)">
-                            </div>
-                            <div class="field">
-                                <label>Bind GUI (<code>bindToggleItem</code>)</label>
-                                <input type="text" id="pBindGui" placeholder="Contoh: ShopGui" oninput="updateIconProp('bindGui', this.value)">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Section 4: Dropdown & Horizontal Menu -->
-                    <div class="prop-card">
-                        <div class="prop-card-header">
-                            <span>4. Dropdown & Menu Containers</span>
-                        </div>
-
-                        <div class="field">
-                            <label>Dropdown Items — Vertikal (<code>setDropdown</code>, pisah koma)</label>
-                            <input type="text" id="pDropdown" placeholder="Contoh: Profile, Settings, Help" oninput="updateIconProp('dropdown', this.value)">
-                        </div>
-
-                        <div class="field">
-                            <label>Horizontal Menu Items — Samping (<code>setMenu</code>, pisah koma)</label>
-                            <input type="text" id="pMenu" placeholder="Contoh: Sword, Bow, Shield" oninput="updateIconProp('menu', this.value)">
-                        </div>
-                    </div>
-
-                    <!-- Section 5: Theme Styling (modifyTheme) -->
-                    <div class="prop-card">
-                        <div class="prop-card-header">
-                            <span>5. Theme Customization (<code>modifyTheme</code>)</span>
-                            <button type="button" class="chip" onclick="resetIconTheme()">Reset Default Roblox</button>
-                        </div>
-
-                        <div class="grid-3">
-                            <div class="field">
-                                <label>Bg Color (Deselected)</label>
-                                <div class="color-input-wrap">
-                                    <input type="color" id="pBgColor" value="#121215" oninput="updateIconProp('bgColor', this.value)">
-                                    <span id="pBgColorHex">#121215</span>
+                    <!-- Accordion 1: Basic & Appearance -->
+                    <details class="prop-section" open>
+                        <summary>
+                            <span>1. Identitas, Label & Gambar (<span class="state-tag" id="lblStateTag1">Deselected</span>)</span>
+                            <button type="button" class="btn-del-sm" onclick="event.preventDefault(); deleteSelectedIcon()">Hapus</button>
+                        </summary>
+                        <div class="section-body">
+                            <div class="row-2">
+                                <div class="field">
+                                    <label>Variable Name</label>
+                                    <input type="text" id="inVarName" oninput="updateField('varName', this.value)">
+                                </div>
+                                <div class="field">
+                                    <label>Icon Name (<code>setName</code>)</label>
+                                    <input type="text" id="inIconName" placeholder="Opsional" oninput="updateField('iconName', this.value)">
                                 </div>
                             </div>
-                            <div class="field">
-                                <label>Bg Transparency (0 - 1)</label>
-                                <input type="number" step="0.05" min="0" max="1" id="pBgTrans" value="0.3" oninput="updateIconProp('bgTrans', parseFloat(this.value))">
+
+                            <div class="row-2">
+                                <div class="field">
+                                    <label>Label (<span class="state-tag-inline">Deselected</span>)</label>
+                                    <input type="text" id="inLabel" placeholder="Kosong = icon saja" oninput="updateStateField('label', this.value)">
+                                </div>
+                                <div class="field">
+                                    <label>Image ID (<span class="state-tag-inline">Deselected</span>)</label>
+                                    <input type="text" id="inImage" placeholder="Contoh: 11419709766" oninput="updateStateField('image', this.value)">
+                                </div>
                             </div>
-                            <div class="field">
-                                <label>Text / Icon Color</label>
-                                <div class="color-input-wrap">
-                                    <input type="color" id="pTextColor" value="#ffffff" oninput="updateIconProp('textColor', this.value)">
-                                    <span id="pTextColorHex">#ffffff</span>
+
+                            <div class="preset-row">
+                                <button type="button" class="pill-chip" onclick="applyPreset('11419709766', '🛒')">🛒 Shop</button>
+                                <button type="button" class="pill-chip" onclick="applyPreset('11419713314', '⚙️')">⚙️ Settings</button>
+                                <button type="button" class="pill-chip" onclick="applyPreset('11419714821', '🎒')">🎒 Bag</button>
+                                <button type="button" class="pill-chip" onclick="applyPreset('11419717444', '🎵')">🎵 Music</button>
+                                <button type="button" class="pill-chip" onclick="applyPreset('', '')">🚫 Clear</button>
+                            </div>
+                        </div>
+                    </details>
+
+                    <!-- Accordion 2: modifyTheme (Per-State Styling!) -->
+                    <details class="prop-section" open>
+                        <summary>
+                            <span>2. modifyTheme (<span class="state-tag" id="lblStateTag2">Deselected</span>)</span>
+                            <button type="button" class="pill-chip" onclick="event.preventDefault(); resetTheme()">Reset</button>
+                        </summary>
+                        <div class="section-body">
+                            <div class="row-3">
+                                <div class="field">
+                                    <label>Bg Color</label>
+                                    <div class="color-box">
+                                        <input type="color" id="inBgColor" oninput="updateStateField('bgColor', this.value)">
+                                        <span id="hexBgColor">#121215</span>
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label>Bg Trans (0-1)</label>
+                                    <input type="number" step="0.05" min="0" max="1" id="inBgTrans" oninput="updateStateField('bgTrans', parseFloat(this.value))">
+                                </div>
+                                <div class="field">
+                                    <label>Text / Icon Color</label>
+                                    <div class="color-box">
+                                        <input type="color" id="inTextColor" oninput="updateStateField('textColor', this.value)">
+                                        <span id="hexTextColor">#ffffff</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row-3">
+                                <div class="field">
+                                    <label>Stroke Color</label>
+                                    <div class="color-box">
+                                        <input type="color" id="inStrokeColor" oninput="updateStateField('strokeColor', this.value)">
+                                        <span id="hexStrokeColor">#ffffff</span>
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label>Stroke Trans (0-1)</label>
+                                    <input type="number" step="0.05" min="0" max="1" id="inStrokeTrans" oninput="updateStateField('strokeTrans', parseFloat(this.value))">
+                                </div>
+                                <div class="field">
+                                    <label>Corner Radius (px)</label>
+                                    <input type="number" min="0" max="30" id="inCorner" oninput="updateStateField('corner', parseInt(this.value))">
+                                </div>
+                            </div>
+
+                            <div class="row-2">
+                                <div class="field">
+                                    <label>Image Scale (0.1 - 1)</label>
+                                    <input type="number" step="0.05" min="0.1" max="1" id="inImgScale" oninput="updateStateField('imgScale', parseFloat(this.value) || 0.5)">
+                                </div>
+                                <div class="field">
+                                    <label>Text Font</label>
+                                    <select id="inFont" onchange="updateField('font', this.value)">
+                                        <option value="BuilderSans">BuilderSans</option>
+                                        <option value="GothamBold">GothamBold</option>
+                                        <option value="FredokaOne">FredokaOne</option>
+                                        <option value="Code">Code</option>
+                                    </select>
                                 </div>
                             </div>
                         </div>
+                    </details>
 
-                        <div class="grid-3">
-                            <div class="field">
-                                <label>Bg Color (Selected)</label>
-                                <div class="color-input-wrap">
-                                    <input type="color" id="pSelBgColor" value="#ffffff" oninput="updateIconProp('selBgColor', this.value)">
-                                    <span id="pSelBgColorHex">#ffffff</span>
+                    <!-- Accordion 3: Layout, Alignment & Dropdown/Menu -->
+                    <details class="prop-section">
+                        <summary><span>3. Layout, Alignment, Dropdown & Menu</span></summary>
+                        <div class="section-body">
+                            <div class="row-3">
+                                <div class="field">
+                                    <label>Alignment</label>
+                                    <select id="inAlign" onchange="updateField('align', this.value)">
+                                        <option value="Left">Left</option>
+                                        <option value="Center">Center</option>
+                                        <option value="Right">Right</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Order (<code>setOrder</code>)</label>
+                                    <input type="number" id="inOrder" oninput="updateField('order', parseInt(this.value) || 1)">
+                                </div>
+                                <div class="field">
+                                    <label>Min Width (<code>setWidth</code>)</label>
+                                    <input type="number" id="inWidth" placeholder="Auto" oninput="updateField('width', parseInt(this.value) || 0)">
                                 </div>
                             </div>
+
                             <div class="field">
-                                <label>Selected Transparency</label>
-                                <input type="number" step="0.05" min="0" max="1" id="pSelBgTrans" value="0.1" oninput="updateIconProp('selBgTrans', parseFloat(this.value))">
+                                <label>Dropdown Items — Vertikal (<code>setDropdown</code>, pisah koma)</label>
+                                <input type="text" id="inDropdown" placeholder="Profile, Settings, Help" oninput="updateField('dropdown', this.value)">
                             </div>
+
                             <div class="field">
-                                <label>Selected Text Color</label>
-                                <div class="color-input-wrap">
-                                    <input type="color" id="pSelTextColor" value="#121215" oninput="updateIconProp('selTextColor', this.value)">
-                                    <span id="pSelTextColorHex">#121215</span>
+                                <label>Horizontal Menu — Samping (<code>setMenu</code>, pisah koma)</label>
+                                <input type="text" id="inMenu" placeholder="Sword, Shield, Bow" oninput="updateField('menu', this.value)">
+                            </div>
+                        </div>
+                    </details>
+
+                    <!-- Accordion 4: Caption, Notice & Bindings -->
+                    <details class="prop-section">
+                        <summary><span>4. Caption, Notice, Keybind & Behavior</span></summary>
+                        <div class="section-body">
+                            <div class="row-2">
+                                <div class="field">
+                                    <label>Caption (<code>setCaption</code>)</label>
+                                    <input type="text" id="inCaption" placeholder="Tooltip hover" oninput="updateField('caption', this.value)">
+                                </div>
+                                <div class="field">
+                                    <label>Caption Hint (<code>setCaptionHint</code>)</label>
+                                    <input type="text" id="inCaptionHint" placeholder="Contoh: M" oninput="updateField('captionHint', this.value)">
                                 </div>
                             </div>
-                        </div>
-                    </div>
 
-                    <!-- Section 6: Behavior Flags -->
-                    <div class="prop-card">
-                        <div class="prop-card-header">
-                            <span>6. Behavior Flags</span>
-                        </div>
+                            <div class="row-3">
+                                <div class="field">
+                                    <label>Notify Badge</label>
+                                    <input type="number" min="0" id="inNotice" oninput="updateField('notice', parseInt(this.value) || 0)">
+                                </div>
+                                <div class="field">
+                                    <label>Toggle Key</label>
+                                    <input type="text" id="inToggleKey" placeholder="Contoh: M" oninput="updateField('toggleKey', this.value)">
+                                </div>
+                                <div class="field">
+                                    <label>Bind ScreenGui</label>
+                                    <input type="text" id="inBindGui" placeholder="Contoh: ShopGui" oninput="updateField('bindGui', this.value)">
+                                </div>
+                            </div>
 
-                        <div class="toggle-list">
-                            <label class="toggle-item">
-                                <span><code>autoDeselect(true)</code> — Otomatis deselect saat icon lain dipilih</span>
-                                <input type="checkbox" id="pAutoDeselect" checked onchange="updateIconProp('autoDeselect', this.checked)">
-                            </label>
-                            <label class="toggle-item">
-                                <span><code>oneClick(true)</code> — Langsung kembali deselected setelah diklik</span>
-                                <input type="checkbox" id="pOneClick" onchange="updateIconProp('oneClick', this.checked)">
-                            </label>
-                            <label class="toggle-item">
-                                <span><code>lock()</code> — Kunci interaksi klik pemain</span>
-                                <input type="checkbox" id="pLocked" onchange="updateIconProp('locked', this.checked)">
-                            </label>
-                            <label class="toggle-item">
-                                <span><code>setEnabled(true)</code> — Tampilkan icon di Topbar</span>
-                                <input type="checkbox" id="pEnabled" checked onchange="updateIconProp('enabled', this.checked)">
-                            </label>
+                            <div class="check-grid">
+                                <label class="chk-row">
+                                    <span><code>autoDeselect(true)</code></span>
+                                    <input type="checkbox" id="inAutoDeselect" onchange="updateField('autoDeselect', this.checked)">
+                                </label>
+                                <label class="chk-row">
+                                    <span><code>oneClick(true)</code></span>
+                                    <input type="checkbox" id="inOneClick" onchange="updateField('oneClick', this.checked)">
+                                </label>
+                                <label class="chk-row">
+                                    <span><code>lock()</code></span>
+                                    <input type="checkbox" id="inLocked" onchange="updateField('locked', this.checked)">
+                                </label>
+                                <label class="chk-row">
+                                    <span><code>setEnabled(true)</code></span>
+                                    <input type="checkbox" id="inEnabled" onchange="updateField('enabled', this.checked)">
+                                </label>
+                            </div>
                         </div>
-                    </div>
+                    </details>
 
                 </div>
 
-                <!-- TAB 2: SCRIPT EDITOR (LUAU) -->
-                <div class="script-container" id="panelScript">
-                    <div class="script-bar">
-                        <div class="sync-badge" id="syncBadge">
-                            <span class="dot green"></span>
-                            <span>Auto-synced dengan Properties</span>
-                        </div>
-                        <div class="script-bar-btns">
-                            <button class="btn btn-secondary btn-xs" onclick="syncCodeToProps()">↻ Sync ke Preview</button>
-                            <button class="btn btn-primary btn-xs" onclick="copyScript()">📋 Copy Script</button>
+                <!-- VIEW 2: SCRIPT (LUAU) -->
+                <div class="script-view" id="viewScript">
+                    <div class="script-toolbar">
+                        <span class="sync-text" id="syncStatus">Auto-synced dengan Properties</span>
+                        <div class="script-btns">
+                            <button class="btn btn-secondary btn-sm" onclick="parseCodeToState()">↻ Sync ke Preview</button>
+                            <button class="btn btn-primary btn-sm" onclick="copyLuau()">Copy Script</button>
                         </div>
                     </div>
-                    <textarea id="luauCodeArea" class="luau-editor" spellcheck="false" oninput="markCodeDirty()"></textarea>
+                    <textarea id="codeArea" class="code-box" spellcheck="false" oninput="onCodeTyped()"></textarea>
                 </div>
 
             </div>
@@ -383,21 +339,21 @@
 
     </main>
 
-    <!-- Studio Export Modal -->
-    <div class="modal-overlay" id="studioModal" onclick="if(event.target===this) closeStudioModal()">
-        <div class="modal-box">
-            <div class="modal-head">
-                <h3>Masukkan ke Roblox Studio</h3>
-                <button class="btn btn-ghost btn-xs" onclick="closeStudioModal()">✕</button>
+    <!-- Export / Studio Modal -->
+    <div class="modal-bg" id="exportModal" onclick="if(event.target===this) closeExportModal()">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h4>Export & Masukkan ke Roblox Studio</h4>
+                <button class="btn btn-secondary btn-sm" onclick="closeExportModal()">✕</button>
             </div>
-            <p class="modal-info">
-                Browser tidak bisa menyuntikkan script langsung ke Roblox Studio tanpa plugin lokal. Gunakan <b>Command Bar Auto-Installer</b> di bawah ini — sekali paste langsung memasang <code>ReplicatedStorage.Icon</code> (TopbarPlus v3) beserta <code>LocalScript</code> buatanmu!
+            <p class="modal-desc">
+                Salin <b>Command Bar Auto-Installer</b> di bawah lalu paste di <b>View → Command Bar</b> Roblox Studio untuk memasang Module <code>Icon</code> (TopbarPlus) + <code>LocalScript</code> secara otomatis:
             </p>
-            <div class="studio-cmd-preview" id="studioCmdBox"></div>
-            <div class="modal-foot">
-                <button class="btn btn-secondary" onclick="downloadLua()">💾 Download .lua</button>
-                <button class="btn btn-secondary" onclick="copyScript(); closeStudioModal();">📋 Copy LocalScript</button>
-                <button class="btn btn-primary" onclick="copyStudioCommand()">⚡ Copy Command Bar</button>
+            <div class="cmd-box" id="cmdBox"></div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="downloadLuaFile()">Download .lua</button>
+                <button class="btn btn-secondary" onclick="copyLuau(); closeExportModal();">Copy LocalScript</button>
+                <button class="btn btn-primary" onclick="copyCommandBar()">Copy Command Bar</button>
             </div>
         </div>
     </div>

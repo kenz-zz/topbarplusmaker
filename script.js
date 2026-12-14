@@ -1,90 +1,106 @@
-// TopbarPlus Maker v3.5.0 — Complete Interactive State & Luau Generator
+// TopbarPlus Maker v3.5.0 — Per-State Theme, Landscape Preview & Auto-Overflow fixedMenu
+
+function createDefaultStates(overrides = {}) {
+    return {
+        Deselected: {
+            label: overrides.label ?? '',
+            image: overrides.image ?? '',
+            bgColor: '#121215',
+            bgTrans: 0.3,
+            textColor: '#ffffff',
+            strokeColor: '#ffffff',
+            strokeTrans: 0.92,
+            corner: 18,
+            imgScale: 0.5
+        },
+        Selected: {
+            label: overrides.labelSelected ?? '',
+            image: overrides.imageSelected ?? '',
+            bgColor: '#ffffff',
+            bgTrans: 0.1,
+            textColor: '#121215',
+            strokeColor: '#ffffff',
+            strokeTrans: 0.85,
+            corner: 18,
+            imgScale: 0.5
+        },
+        Viewing: {
+            label: '',
+            image: '',
+            bgColor: '#22232a',
+            bgTrans: 0.2,
+            textColor: '#ffffff',
+            strokeColor: '#818cf8',
+            strokeTrans: 0.4,
+            corner: 18,
+            imgScale: 0.55
+        }
+    };
+}
 
 let icons = [
     {
-        id: 'tb_1',
+        id: 'ic_1',
         varName: 'shopIcon',
-        iconName: 'ShopButton',
-        label: 'Shop',
-        labelSelected: 'Close',
-        image: '11419709766',
-        imageSelected: '',
+        iconName: 'Shop',
         emoji: '🛒',
         align: 'Left',
         order: 1,
         width: 0,
-        cornerRadius: 22,
-        imageScale: 0.5,
-        textFont: 'BuilderSans',
-        caption: 'Open Shop',
+        font: 'BuilderSans',
+        caption: 'Buka Toko',
         captionHint: 'B',
         notice: 0,
         toggleKey: 'B',
         bindGui: 'ShopGui',
         dropdown: '',
         menu: '',
-        bgColor: '#121215',
-        bgTrans: 0.3,
-        textColor: '#ffffff',
-        selBgColor: '#ffffff',
-        selBgTrans: 0.1,
-        selTextColor: '#121215',
         autoDeselect: true,
         oneClick: false,
         locked: false,
         enabled: true,
-        isSelected: false
+        activePreviewState: 'Deselected',
+        states: createDefaultStates({ label: 'Shop', labelSelected: 'Close', image: '11419709766' })
     },
     {
-        id: 'tb_2',
+        id: 'ic_2',
         varName: 'settingsIcon',
-        iconName: 'SettingsMenu',
-        label: '',
-        labelSelected: '',
-        image: '11419713314',
-        imageSelected: '',
+        iconName: 'Settings',
         emoji: '⚙️',
         align: 'Right',
         order: 1,
         width: 0,
-        cornerRadius: 22,
-        imageScale: 0.5,
-        textFont: 'BuilderSans',
-        caption: 'Settings',
+        font: 'BuilderSans',
+        caption: 'Pengaturan',
         captionHint: '',
-        notice: 2,
+        notice: 1,
         toggleKey: '',
         bindGui: '',
-        dropdown: 'Audio, Graphics, Controls, Credits',
+        dropdown: 'Audio, Graphics, Credits',
         menu: '',
-        bgColor: '#121215',
-        bgTrans: 0.3,
-        textColor: '#ffffff',
-        selBgColor: '#ffffff',
-        selBgTrans: 0.1,
-        selTextColor: '#121215',
         autoDeselect: true,
         oneClick: false,
         locked: false,
         enabled: true,
-        isSelected: false
+        activePreviewState: 'Deselected',
+        states: createDefaultStates({ label: '', image: '11419713314' })
     }
 ];
 
-let selectedIconId = 'tb_1';
-let isCodeDirty = false;
+let selectedId = 'ic_1';
+let currentEditState = 'Deselected'; // 'Deselected' | 'Selected' | 'Viewing'
+let codeEditedManually = false;
 
-// Helper: Hex + Roblox Transparency (0=opaque, 1=invisible) -> CSS rgba()
-function hexToRgba(hex, robloxTrans) {
+function hexToRgba(hex, rblxTrans) {
     const clean = (hex || '#121215').replace('#', '');
     const r = parseInt(clean.substring(0, 2), 16) || 18;
     const g = parseInt(clean.substring(2, 4), 16) || 18;
     const b = parseInt(clean.substring(4, 6), 16) || 21;
-    const alpha = Math.max(0, Math.min(1, 1 - (isNaN(robloxTrans) ? 0.3 : robloxTrans)));
-    return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
+    const t = isNaN(rblxTrans) ? 0.3 : Math.max(0, Math.min(1, rblxTrans));
+    return `rgba(${r}, ${g}, ${b}, ${(1 - t).toFixed(2)})`;
 }
 
-function hexToRgbTuple(hex) {
+function hexToRgbString(hex) {
     const clean = (hex || '#121215').replace('#', '');
     const r = parseInt(clean.substring(0, 2), 16) || 18;
     const g = parseInt(clean.substring(2, 4), 16) || 18;
@@ -92,333 +108,416 @@ function hexToRgbTuple(hex) {
     return `${r}, ${g}, ${b}`;
 }
 
-function setPreviewBg(mode, btnEl) {
-    const pane = document.getElementById('previewPane');
-    pane.className = `preview-pane theme-${mode}`;
-    document.querySelectorAll('.env-btn').forEach(b => b.classList.remove('active'));
-    if (btnEl) btnEl.classList.add('active');
+function setBgTheme(name, btn) {
+    const stage = document.getElementById('landscapeStage');
+    stage.className = `landscape-stage theme-${name}`;
+    document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+}
+
+function setEditState(stateName, btn) {
+    currentEditState = stateName;
+    document.querySelectorAll('.state-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    const activeIcon = icons.find(i => i.id === selectedId);
+    if (activeIcon) {
+        activeIcon.activePreviewState = stateName;
+    }
+
+    document.getElementById('lblStateTag1').textContent = stateName;
+    document.getElementById('lblStateTag2').textContent = stateName;
+    document.querySelectorAll('.state-tag-inline').forEach(el => el.textContent = stateName);
+
+    renderAll();
 }
 
 function renderAll() {
-    renderTopbarPreview();
-    renderBottomStrip();
-    populatePropertiesForm();
-    if (!isCodeDirty) {
-        document.getElementById('luauCodeArea').value = buildLuauScript();
+    renderTopbar();
+    renderIconTabs();
+    loadFormValues();
+    if (!codeEditedManually) {
+        document.getElementById('codeArea').value = generateLuau();
     }
 }
 
-function renderTopbarPreview() {
-    const leftGroup = document.getElementById('previewLeft');
-    const centerGroup = document.getElementById('previewCenter');
-    const rightGroup = document.getElementById('previewRight');
+function buildPillElement(item) {
+    const node = document.createElement('div');
+    node.className = 'tb-node';
+    node.dataset.iconId = item.id;
 
-    const unibar = leftGroup.querySelector('.roblox-core-unibar');
-    leftGroup.innerHTML = '';
-    if (unibar) leftGroup.appendChild(unibar);
-    centerGroup.innerHTML = '';
-    rightGroup.innerHTML = '';
+    const row = document.createElement('div');
+    row.className = 'tb-row';
 
-    const sortedIcons = [...icons].sort((a, b) => a.order - b.order);
+    // Determine effective state visual (fallback to Deselected if Selected/Viewing label/image empty)
+    const baseState = item.states.Deselected;
+    const curState = item.states[item.activePreviewState] || baseState;
 
-    sortedIcons.forEach(item => {
-        const wrap = document.createElement('div');
-        wrap.className = 'tb3-widget-wrap';
+    const effectiveLabel = curState.label !== '' ? curState.label : baseState.label;
+    const effectiveImage = curState.image !== '' ? curState.image : baseState.image;
+    const hasGraphic = Boolean(item.emoji || effectiveImage);
+    const isIconOnly = !effectiveLabel && hasGraphic;
 
-        const rowFlex = document.createElement('div');
-        rowFlex.className = 'tb3-row-flex';
+    const pill = document.createElement('div');
+    pill.className = [
+        'tb-pill',
+        isIconOnly ? 'icon-only' : '',
+        item.id === selectedId ? 'is-active-edit' : '',
+        item.locked ? 'is-locked' : '',
+        !item.enabled ? 'is-disabled' : ''
+    ].filter(Boolean).join(' ');
 
-        const pill = document.createElement('div');
-        const activeLabel = item.isSelected && item.labelSelected ? item.labelSelected : item.label;
-        const hasGraphic = Boolean(item.emoji || item.image);
-        const isIconOnly = !activeLabel && hasGraphic;
+    // Apply exact modifyTheme styles for activePreviewState
+    pill.style.backgroundColor = hexToRgba(curState.bgColor, curState.bgTrans);
+    pill.style.color = curState.textColor;
+    pill.style.borderColor = hexToRgba(curState.strokeColor, curState.strokeTrans);
+    pill.style.borderRadius = `${curState.corner}px`;
+    if (item.width > 0) pill.style.minWidth = `${item.width}px`;
 
-        pill.className = [
-            'tb3-icon',
-            isIconOnly ? 'icon-only' : '',
-            item.id === selectedIconId ? 'is-editing' : '',
-            item.locked ? 'is-locked' : '',
-            !item.enabled ? 'is-disabled' : ''
-        ].filter(Boolean).join(' ');
+    // Hover Viewing state preview
+    pill.onmouseenter = () => {
+        if (item.activePreviewState === 'Deselected') {
+            const v = item.states.Viewing;
+            pill.style.backgroundColor = hexToRgba(v.bgColor, v.bgTrans);
+            pill.style.color = v.textColor;
+            pill.style.borderColor = hexToRgba(v.strokeColor, v.strokeTrans);
+        }
+    };
+    pill.onmouseleave = () => {
+        const s = item.states[item.activePreviewState] || baseState;
+        pill.style.backgroundColor = hexToRgba(s.bgColor, s.bgTrans);
+        pill.style.color = s.textColor;
+        pill.style.borderColor = hexToRgba(s.strokeColor, s.strokeTrans);
+    };
 
-        // Apply authentic TopbarPlus colors, transparency & cornerRadius
-        if (item.isSelected) {
-            pill.style.backgroundColor = hexToRgba(item.selBgColor, item.selBgTrans);
-            pill.style.color = item.selTextColor;
+    pill.onclick = () => {
+        selectedId = item.id;
+        if (item.locked) {
+            showToast(`${item.varName} sedang di-lock()`);
+            renderAll();
+            return;
+        }
+        if (item.oneClick) {
+            showToast(`OneClick dipicu: ${item.varName}`);
         } else {
-            pill.style.backgroundColor = hexToRgba(item.bgColor, item.bgTrans);
-            pill.style.color = item.textColor;
-        }
-        pill.style.borderRadius = `${item.cornerRadius}px`;
-        if (item.width && item.width > 0) {
-            pill.style.minWidth = `${item.width}px`;
+            const nextState = item.activePreviewState === 'Selected' ? 'Deselected' : 'Selected';
+            if (nextState === 'Selected' && item.autoDeselect) {
+                icons.forEach(other => {
+                    if (other.id !== item.id) other.activePreviewState = 'Deselected';
+                });
+            }
+            item.activePreviewState = nextState;
+            currentEditState = nextState;
+            syncStateButtonsUI(nextState);
         }
 
-        // Font simulation
-        if (item.textFont === 'Code') pill.style.fontFamily = "'JetBrains Mono', monospace";
-        else if (item.textFont === 'FredokaOne') pill.style.fontFamily = "'Plus Jakarta Sans', sans-serif";
-        else pill.style.fontFamily = "inherit";
+        // Toggle simulated ScreenGui
+        const win = document.getElementById('simWindow');
+        if (item.bindGui && item.activePreviewState === 'Selected') {
+            document.getElementById('simWindowName').textContent = item.bindGui;
+            win.style.display = 'block';
+        } else if (item.bindGui) {
+            win.style.display = 'none';
+        }
 
-        pill.onclick = () => {
-            selectedIconId = item.id;
-            if (item.locked) {
-                showToast(`${item.varName} sedang di-lock()`);
+        renderAll();
+    };
+
+    const iconSize = Math.round(15 * (curState.imgScale / 0.5));
+    if (item.emoji) {
+        const sp = document.createElement('span');
+        sp.style.fontSize = `${Math.max(11, Math.min(20, iconSize))}px`;
+        sp.textContent = item.emoji;
+        pill.appendChild(sp);
+    } else if (effectiveImage) {
+        const sp = document.createElement('span');
+        sp.style.fontSize = `${Math.max(11, Math.min(20, iconSize))}px`;
+        sp.textContent = '🖼️';
+        pill.appendChild(sp);
+    }
+
+    if (effectiveLabel) {
+        const lbl = document.createElement('span');
+        lbl.textContent = effectiveLabel;
+        pill.appendChild(lbl);
+    } else if (!hasGraphic) {
+        const lbl = document.createElement('span');
+        lbl.textContent = '?';
+        pill.appendChild(lbl);
+    }
+
+    if (item.notice > 0) {
+        const badge = document.createElement('span');
+        badge.className = 'tb-badge';
+        badge.textContent = item.notice > 99 ? '99+' : item.notice;
+        pill.appendChild(badge);
+    }
+
+    if (item.caption) {
+        const cap = document.createElement('div');
+        cap.className = 'tb-caption';
+        cap.textContent = item.caption;
+        if (item.captionHint) {
+            const hk = document.createElement('span');
+            hk.className = 'tb-hint-key';
+            hk.textContent = item.captionHint;
+            cap.appendChild(hk);
+        }
+        pill.appendChild(cap);
+    }
+
+    row.appendChild(pill);
+
+    // Horizontal setMenu when Selected
+    const menus = item.menu ? item.menu.split(',').map(s => s.trim()).filter(Boolean) : [];
+    if (item.activePreviewState === 'Selected' && menus.length > 0) {
+        const hmenu = document.createElement('div');
+        hmenu.className = 'tb-hmenu';
+        menus.forEach(m => {
+            const mi = document.createElement('div');
+            mi.className = 'tb-hmenu-item';
+            mi.textContent = m;
+            mi.onclick = (e) => { e.stopPropagation(); showToast(`Menu: ${m}`); };
+            hmenu.appendChild(mi);
+        });
+        row.appendChild(hmenu);
+    }
+
+    node.appendChild(row);
+
+    // Vertical setDropdown when Selected
+    const drops = item.dropdown ? item.dropdown.split(',').map(s => s.trim()).filter(Boolean) : [];
+    if (item.activePreviewState === 'Selected' && drops.length > 0) {
+        const drop = document.createElement('div');
+        drop.className = 'tb-dropdown';
+        drops.forEach(d => {
+            const di = document.createElement('div');
+            di.className = 'tb-drop-item';
+            di.textContent = d;
+            di.onclick = (e) => { e.stopPropagation(); showToast(`Dropdown: ${d}`); };
+            drop.appendChild(di);
+        });
+        node.appendChild(drop);
+    }
+
+    return node;
+}
+
+function renderTopbar() {
+    const leftBox = document.getElementById('leftIcons');
+    const centerBox = document.getElementById('centerIcons');
+    const rightBox = document.getElementById('rightIcons');
+    const fixedWrap = document.getElementById('fixedMenuWrap');
+    const fixedDrop = document.getElementById('fixedMenuDropdown');
+
+    leftBox.innerHTML = '';
+    centerBox.innerHTML = '';
+    rightBox.innerHTML = '';
+    fixedDrop.innerHTML = '';
+    fixedWrap.style.display = 'none';
+
+    const sorted = [...icons].sort((a, b) => a.order - b.order);
+
+    sorted.forEach(item => {
+        const el = buildPillElement(item);
+        if (item.align === 'Center') centerBox.appendChild(el);
+        else if (item.align === 'Right') rightBox.appendChild(el);
+        else leftBox.appendChild(el);
+    });
+
+    // Overflow Detection: If topbar elements exceed landscape stage width, pack overflow into fixedMenu!
+    const topbarEl = document.getElementById('rblxTopbar');
+    const stageWidth = topbarEl.clientWidth - 24;
+    const overflowItems = [];
+
+    const checkOverflow = () => topbarEl.scrollWidth > stageWidth;
+
+    if (checkOverflow()) {
+        fixedWrap.style.display = 'block';
+        const candidates = [
+            ...Array.from(rightBox.children).reverse(),
+            ...Array.from(centerBox.children).reverse(),
+            ...Array.from(leftBox.children).reverse()
+        ];
+
+        for (const node of candidates) {
+            if (!checkOverflow()) break;
+            const id = node.dataset.iconId;
+            const iconObj = icons.find(i => i.id === id);
+            if (iconObj) overflowItems.unshift(iconObj);
+            node.remove();
+        }
+    }
+
+    if (overflowItems.length > 0) {
+        fixedWrap.style.display = 'block';
+        overflowItems.forEach(ov => {
+            const row = document.createElement('div');
+            row.className = 'tb-drop-item';
+            const lbl = ov.states.Deselected.label || ov.varName;
+            row.textContent = `${ov.emoji || '🔹'} ${lbl}`;
+            row.onclick = (e) => {
+                e.stopPropagation();
+                selectedId = ov.id;
+                fixedDrop.style.display = 'none';
                 renderAll();
-                return;
-            }
-            if (item.oneClick) {
-                showToast(`OneClick event dijalankan: ${item.varName}`);
-            } else {
-                if (item.autoDeselect) {
-                    icons.forEach(other => {
-                        if (other.id !== item.id) other.isSelected = false;
-                    });
-                }
-                item.isSelected = !item.isSelected;
-            }
+                showToast(`Dipilih dari fixedMenu: ${ov.varName}`);
+            };
+            fixedDrop.appendChild(row);
+        });
+    } else {
+        fixedWrap.style.display = 'none';
+        fixedDrop.style.display = 'none';
+    }
+}
 
-            // Handle simulated bound ScreenGui
-            const simGui = document.getElementById('simScreenGui');
-            if (item.bindGui && item.isSelected) {
-                document.getElementById('simGuiTitle').textContent = item.bindGui;
-                simGui.style.display = 'block';
-            } else if (item.bindGui && !item.isSelected) {
-                simGui.style.display = 'none';
-            }
+function toggleFixedMenu(e) {
+    e.stopPropagation();
+    const drop = document.getElementById('fixedMenuDropdown');
+    drop.style.display = drop.style.display === 'none' ? 'flex' : 'none';
+}
 
-            renderAll();
-        };
+window.addEventListener('resize', () => renderTopbar());
 
-        // Icon visual
-        const scalePx = Math.round(18 * (item.imageScale / 0.5));
-        if (item.emoji) {
-            const em = document.createElement('span');
-            em.style.fontSize = `${Math.max(12, Math.min(24, scalePx))}px`;
-            em.textContent = item.emoji;
-            pill.appendChild(em);
-        } else if (item.image) {
-            const imgTag = document.createElement('span');
-            imgTag.style.fontSize = `${Math.max(12, Math.min(22, scalePx))}px`;
-            imgTag.textContent = '🖼️';
-            pill.appendChild(imgTag);
-        }
-
-        // Label text
-        if (activeLabel) {
-            const lbl = document.createElement('span');
-            lbl.textContent = activeLabel;
-            pill.appendChild(lbl);
-        } else if (!hasGraphic) {
-            const fallback = document.createElement('span');
-            fallback.textContent = '?';
-            pill.appendChild(fallback);
-        }
-
-        // Notify badge
-        if (item.notice && item.notice > 0) {
-            const badge = document.createElement('span');
-            badge.className = 'tb3-notice';
-            badge.textContent = item.notice > 99 ? '99+' : item.notice;
-            pill.appendChild(badge);
-        }
-
-        // Hover Caption + Hint
-        if (item.caption) {
-            const cap = document.createElement('div');
-            cap.className = 'tb3-caption';
-            cap.textContent = item.caption;
-            if (item.captionHint) {
-                const hint = document.createElement('span');
-                hint.className = 'tb3-caption-hint';
-                hint.textContent = item.captionHint.replace('Enum.KeyCode.', '');
-                cap.appendChild(hint);
-            }
-            pill.appendChild(cap);
-        }
-
-        rowFlex.appendChild(pill);
-
-        // Horizontal Menu (setMenu) when selected
-        const menuList = item.menu ? item.menu.split(',').map(s => s.trim()).filter(Boolean) : [];
-        if (item.isSelected && menuList.length > 0) {
-            const menuBar = document.createElement('div');
-            menuBar.className = 'tb3-menu-bar';
-            menuList.forEach(m => {
-                const mItem = document.createElement('div');
-                mItem.className = 'tb3-menu-item';
-                mItem.textContent = m;
-                mItem.onclick = (e) => {
-                    e.stopPropagation();
-                    showToast(`Menu item dipilih: ${m}`);
-                };
-                menuBar.appendChild(mItem);
-            });
-            rowFlex.appendChild(menuBar);
-        }
-
-        wrap.appendChild(rowFlex);
-
-        // Vertical Dropdown (setDropdown) when selected
-        const dropList = item.dropdown ? item.dropdown.split(',').map(s => s.trim()).filter(Boolean) : [];
-        if (item.isSelected && dropList.length > 0) {
-            const dropBox = document.createElement('div');
-            dropBox.className = 'tb3-dropdown';
-            dropList.forEach(d => {
-                const dItem = document.createElement('div');
-                dItem.className = 'tb3-dropdown-item';
-                dItem.textContent = d;
-                dItem.onclick = (e) => {
-                    e.stopPropagation();
-                    showToast(`Dropdown diklik: ${d}`);
-                };
-                dropBox.appendChild(dItem);
-            });
-            wrap.appendChild(dropBox);
-        }
-
-        if (item.align === 'Center') centerGroup.appendChild(wrap);
-        else if (item.align === 'Right') rightGroup.appendChild(wrap);
-        else leftGroup.appendChild(wrap);
+function syncStateButtonsUI(stateName) {
+    document.querySelectorAll('.state-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.state === stateName);
     });
-
-    // Quick "+ Icon" pill right inside Left Topbar
-    const quickAddBtn = document.createElement('button');
-    quickAddBtn.className = 'tb3-quick-add';
-    quickAddBtn.innerHTML = '+ Icon';
-    quickAddBtn.onclick = addNewIcon;
-    leftGroup.appendChild(quickAddBtn);
+    document.getElementById('lblStateTag1').textContent = stateName;
+    document.getElementById('lblStateTag2').textContent = stateName;
+    document.querySelectorAll('.state-tag-inline').forEach(el => el.textContent = stateName);
 }
 
-function closeSimGui() {
-    document.getElementById('simScreenGui').style.display = 'none';
-}
-
-function renderBottomStrip() {
-    const strip = document.getElementById('iconStripList');
-    strip.innerHTML = '';
+function renderIconTabs() {
+    const box = document.getElementById('iconTabs');
+    box.innerHTML = '';
     icons.forEach(item => {
-        const el = document.createElement('div');
-        el.className = `strip-pill ${item.id === selectedIconId ? 'active' : ''}`;
-        el.textContent = `${item.emoji || '🔹'} ${item.varName} (${item.align})`;
-        el.onclick = () => {
-            selectedIconId = item.id;
+        const tab = document.createElement('div');
+        tab.className = `icon-tab ${item.id === selectedId ? 'active' : ''}`;
+        tab.textContent = `${item.emoji || '🔹'} ${item.varName}`;
+        tab.onclick = () => {
+            selectedId = item.id;
+            currentEditState = item.activePreviewState;
+            syncStateButtonsUI(currentEditState);
             renderAll();
         };
-        strip.appendChild(el);
+        box.appendChild(tab);
     });
 }
 
-function populatePropertiesForm() {
-    const item = icons.find(i => i.id === selectedIconId);
+function loadFormValues() {
+    const item = icons.find(i => i.id === selectedId);
     if (!item) return;
 
-    document.getElementById('pVarName').value = item.varName;
-    document.getElementById('pIconName').value = item.iconName;
-    document.getElementById('pLabel').value = item.label;
-    document.getElementById('pLabelSelected').value = item.labelSelected;
-    document.getElementById('pImage').value = item.image;
-    document.getElementById('pImageSelected').value = item.imageSelected;
+    const st = item.states[currentEditState] || item.states.Deselected;
 
-    document.getElementById('pAlign').value = item.align;
-    document.getElementById('pOrder').value = item.order;
-    document.getElementById('pWidth').value = item.width || '';
-    document.getElementById('pCornerRadius').value = item.cornerRadius;
-    document.getElementById('pImageScale').value = item.imageScale;
-    document.getElementById('pTextFont').value = item.textFont;
+    document.getElementById('inVarName').value = item.varName;
+    document.getElementById('inIconName').value = item.iconName;
 
-    document.getElementById('pCaption').value = item.caption;
-    document.getElementById('pCaptionHint').value = item.captionHint;
-    document.getElementById('pNotice').value = item.notice || '';
-    document.getElementById('pToggleKey').value = item.toggleKey;
-    document.getElementById('pBindGui').value = item.bindGui;
+    document.getElementById('inLabel').value = st.label;
+    document.getElementById('inImage').value = st.image;
 
-    document.getElementById('pDropdown').value = item.dropdown;
-    document.getElementById('pMenu').value = item.menu;
+    document.getElementById('inBgColor').value = st.bgColor;
+    document.getElementById('hexBgColor').textContent = st.bgColor;
+    document.getElementById('inBgTrans').value = st.bgTrans;
 
-    document.getElementById('pBgColor').value = item.bgColor;
-    document.getElementById('pBgColorHex').textContent = item.bgColor;
-    document.getElementById('pBgTrans').value = item.bgTrans;
-    document.getElementById('pTextColor').value = item.textColor;
-    document.getElementById('pTextColorHex').textContent = item.textColor;
+    document.getElementById('inTextColor').value = st.textColor;
+    document.getElementById('hexTextColor').textContent = st.textColor;
 
-    document.getElementById('pSelBgColor').value = item.selBgColor;
-    document.getElementById('pSelBgColorHex').textContent = item.selBgColor;
-    document.getElementById('pSelBgTrans').value = item.selBgTrans;
-    document.getElementById('pSelTextColor').value = item.selTextColor;
-    document.getElementById('pSelTextColorHex').textContent = item.selTextColor;
+    document.getElementById('inStrokeColor').value = st.strokeColor;
+    document.getElementById('hexStrokeColor').textContent = st.strokeColor;
+    document.getElementById('inStrokeTrans').value = st.strokeTrans;
 
-    document.getElementById('pAutoDeselect').checked = item.autoDeselect;
-    document.getElementById('pOneClick').checked = item.oneClick;
-    document.getElementById('pLocked').checked = item.locked;
-    document.getElementById('pEnabled').checked = item.enabled;
+    document.getElementById('inCorner').value = st.corner;
+    document.getElementById('inImgScale').value = st.imgScale;
+    document.getElementById('inFont').value = item.font;
+
+    document.getElementById('inAlign').value = item.align;
+    document.getElementById('inOrder').value = item.order;
+    document.getElementById('inWidth').value = item.width || '';
+    document.getElementById('inDropdown').value = item.dropdown;
+    document.getElementById('inMenu').value = item.menu;
+
+    document.getElementById('inCaption').value = item.caption;
+    document.getElementById('inCaptionHint').value = item.captionHint;
+    document.getElementById('inNotice').value = item.notice || '';
+    document.getElementById('inToggleKey').value = item.toggleKey;
+    document.getElementById('inBindGui').value = item.bindGui;
+
+    document.getElementById('inAutoDeselect').checked = item.autoDeselect;
+    document.getElementById('inOneClick').checked = item.oneClick;
+    document.getElementById('inLocked').checked = item.locked;
+    document.getElementById('inEnabled').checked = item.enabled;
 }
 
-function updateIconProp(key, value) {
-    const item = icons.find(i => i.id === selectedIconId);
+function updateField(key, val) {
+    const item = icons.find(i => i.id === selectedId);
     if (!item) return;
-
-    if (key === 'varName') {
-        value = value.replace(/[^a-zA-Z0-9_]/g, '') || 'customIcon';
-    }
-    if (key === 'image' && value !== item.image) {
-        item.emoji = value ? '🖼️' : '';
-    }
-    if (key === 'bgColor') document.getElementById('pBgColorHex').textContent = value;
-    if (key === 'textColor') document.getElementById('pTextColorHex').textContent = value;
-    if (key === 'selBgColor') document.getElementById('pSelBgColorHex').textContent = value;
-    if (key === 'selTextColor') document.getElementById('pSelTextColorHex').textContent = value;
-
-    item[key] = value;
-    isCodeDirty = false;
-    setSyncBadge(false);
-    renderTopbarPreview();
-    renderBottomStrip();
-    document.getElementById('luauCodeArea').value = buildLuauScript();
+    if (key === 'varName') val = val.replace(/[^a-zA-Z0-9_]/g, '') || 'customIcon';
+    item[key] = val;
+    codeEditedManually = false;
+    setSyncText(false);
+    renderTopbar();
+    renderIconTabs();
+    document.getElementById('codeArea').value = generateLuau();
 }
 
-function setPresetIcon(assetId, emoji) {
-    const item = icons.find(i => i.id === selectedIconId);
+function updateStateField(key, val) {
+    const item = icons.find(i => i.id === selectedId);
     if (!item) return;
-    item.image = assetId;
-    item.emoji = emoji;
-    isCodeDirty = false;
-    setSyncBadge(false);
+    const st = item.states[currentEditState];
+    if (!st) return;
+
+    if (key === 'image' && val !== st.image && currentEditState === 'Deselected') {
+        item.emoji = val ? '🖼️' : '';
+    }
+    st[key] = val;
+
+    if (key === 'bgColor') document.getElementById('hexBgColor').textContent = val;
+    if (key === 'textColor') document.getElementById('hexTextColor').textContent = val;
+    if (key === 'strokeColor') document.getElementById('hexStrokeColor').textContent = val;
+
+    codeEditedManually = false;
+    setSyncText(false);
+    renderTopbar();
+    renderIconTabs();
+    document.getElementById('codeArea').value = generateLuau();
+}
+
+function applyPreset(assetId, emoji) {
+    const item = icons.find(i => i.id === selectedId);
+    if (!item) return;
+    item.states[currentEditState].image = assetId;
+    if (currentEditState === 'Deselected') item.emoji = emoji;
+    codeEditedManually = false;
     renderAll();
 }
 
-function resetIconTheme() {
-    const item = icons.find(i => i.id === selectedIconId);
+function resetTheme() {
+    const item = icons.find(i => i.id === selectedId);
     if (!item) return;
-    item.bgColor = '#121215';
-    item.bgTrans = 0.3;
-    item.textColor = '#ffffff';
-    item.selBgColor = '#ffffff';
-    item.selBgTrans = 0.1;
-    item.selTextColor = '#121215';
-    item.cornerRadius = 22;
-    isCodeDirty = false;
+    const lblD = item.states.Deselected.label;
+    const imgD = item.states.Deselected.image;
+    const lblS = item.states.Selected.label;
+    const imgS = item.states.Selected.image;
+    item.states = createDefaultStates({ label: lblD, image: imgD, labelSelected: lblS, imageSelected: imgS });
+    codeEditedManually = false;
     renderAll();
-    showToast('Theme dikembalikan ke default Roblox Unibar');
+    showToast('Theme di-reset ke default TopbarPlus v3');
 }
 
 function addNewIcon() {
-    const idx = icons.length + 1;
-    const newId = 'tb_' + Date.now();
+    const n = icons.length + 1;
+    const id = 'ic_' + Date.now();
     icons.push({
-        id: newId,
-        varName: `icon${idx}`,
+        id,
+        varName: `icon${n}`,
         iconName: '',
-        label: `Button ${idx}`,
-        labelSelected: '',
-        image: '',
-        imageSelected: '',
         emoji: '✨',
         align: 'Left',
-        order: idx,
+        order: n,
         width: 0,
-        cornerRadius: 22,
-        imageScale: 0.5,
-        textFont: 'BuilderSans',
+        font: 'BuilderSans',
         caption: '',
         captionHint: '',
         notice: 0,
@@ -426,90 +525,61 @@ function addNewIcon() {
         bindGui: '',
         dropdown: '',
         menu: '',
-        bgColor: '#121215',
-        bgTrans: 0.3,
-        textColor: '#ffffff',
-        selBgColor: '#ffffff',
-        selBgTrans: 0.1,
-        selTextColor: '#121215',
         autoDeselect: true,
         oneClick: false,
         locked: false,
         enabled: true,
-        isSelected: false
+        activePreviewState: 'Deselected',
+        states: createDefaultStates({ label: `Btn ${n}` })
     });
-    selectedIconId = newId;
-    isCodeDirty = false;
+    selectedId = id;
+    currentEditState = 'Deselected';
+    syncStateButtonsUI('Deselected');
+    codeEditedManually = false;
     renderAll();
-    showToast('Icon baru ditambahkan!');
 }
 
-function duplicateCurrentIcon() {
-    const src = icons.find(i => i.id === selectedIconId);
-    if (!src) return;
-    const clone = JSON.parse(JSON.stringify(src));
-    clone.id = 'tb_' + Date.now();
-    clone.varName = src.varName + '_copy';
-    clone.order = src.order + 1;
-    clone.isSelected = false;
-    icons.push(clone);
-    selectedIconId = clone.id;
-    isCodeDirty = false;
-    renderAll();
-    showToast('Icon berhasil diduplikat!');
-}
-
-function deleteCurrentIcon() {
+function deleteSelectedIcon() {
     if (icons.length <= 1) {
-        showToast('Minimal harus tersisa 1 icon.');
+        showToast('Minimal harus ada 1 icon');
         return;
     }
-    icons = icons.filter(i => i.id !== selectedIconId);
-    selectedIconId = icons[0].id;
-    isCodeDirty = false;
+    icons = icons.filter(i => i.id !== selectedId);
+    selectedId = icons[0].id;
+    currentEditState = icons[0].activePreviewState;
+    syncStateButtonsUI(currentEditState);
+    codeEditedManually = false;
     renderAll();
-    showToast('Icon dihapus');
 }
 
-// Switch Editor Mode (Properties <-> Script)
-function switchMode(mode) {
-    const btnProps = document.getElementById('btnModeProps');
-    const btnScript = document.getElementById('btnModeScript');
-    const panelProps = document.getElementById('panelProperties');
-    const panelScript = document.getElementById('panelScript');
+function switchEditorTab(tab) {
+    const isProps = tab === 'props';
+    document.getElementById('tabProps').classList.toggle('active', isProps);
+    document.getElementById('tabScript').classList.toggle('active', !isProps);
+    document.getElementById('viewProps').classList.toggle('hidden', !isProps);
+    document.getElementById('viewScript').classList.toggle('active', !isProps);
+    document.getElementById('stateSwitcherBox').style.visibility = isProps ? 'visible' : 'hidden';
 
-    if (mode === 'properties') {
-        btnProps.classList.add('active');
-        btnScript.classList.remove('active');
-        panelProps.classList.remove('hidden');
-        panelScript.classList.remove('active');
-    } else {
-        btnScript.classList.add('active');
-        btnProps.classList.remove('active');
-        panelProps.classList.add('hidden');
-        panelScript.classList.add('active');
-        if (!isCodeDirty) {
-            document.getElementById('luauCodeArea').value = buildLuauScript();
-        }
+    if (!isProps && !codeEditedManually) {
+        document.getElementById('codeArea').value = generateLuau();
     }
 }
 
-function escLuau(str) {
-    return String(str).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+function escStr(s) {
+    return String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
 
-function formatAssetArg(val) {
-    const trimmed = String(val).trim();
-    if (trimmed.startsWith('rbxassetid://')) return `"${escLuau(trimmed)}"`;
-    const num = Number(trimmed);
-    return !isNaN(num) && trimmed !== '' ? `${num}` : `"${escLuau(trimmed)}"`;
+function fmtAsset(v) {
+    const t = String(v).trim();
+    if (t.startsWith('rbxassetid://')) return `"${escStr(t)}"`;
+    const num = Number(t);
+    return !isNaN(num) && t !== '' ? `${num}` : `"${escStr(t)}"`;
 }
 
-// Generate Complete TopbarPlus v3.5.0 Luau Script
-function buildLuauScript() {
-    const out = [
-        `-- Generated with TopbarPlus Maker (v3.5.0)`,
-        `-- Place this LocalScript inside StarterPlayer > StarterPlayerScripts`,
+function generateLuau() {
+    const lines = [
+        `-- TopbarPlus v3.5.0 Script`,
+        `-- Letakkan LocalScript ini di StarterPlayer > StarterPlayerScripts`,
         ``,
         `local Players = game:GetService("Players")`,
         `local ReplicatedStorage = game:GetService("ReplicatedStorage")`,
@@ -522,194 +592,193 @@ function buildLuauScript() {
 
     icons.forEach(item => {
         const v = item.varName || 'customIcon';
-        out.push(`-- [${v}]`);
-        out.push(`local ${v} = Icon.new()`);
+        const d = item.states.Deselected;
+        const s = item.states.Selected;
+        const vw = item.states.Viewing;
 
-        if (item.iconName) out.push(`\t:setName("${escLuau(item.iconName)}")`);
-        if (item.label) out.push(`\t:setLabel("${escLuau(item.label)}")`);
-        if (item.labelSelected) out.push(`\t:setLabel("${escLuau(item.labelSelected)}", "Selected")`);
-        if (item.image) out.push(`\t:setImage(${formatAssetArg(item.image)})`);
-        if (item.imageSelected) out.push(`\t:setImage(${formatAssetArg(item.imageSelected)}, "Selected")`);
-        if (item.caption) out.push(`\t:setCaption("${escLuau(item.caption)}")`);
+        lines.push(`-- [${v}]`);
+        lines.push(`local ${v} = Icon.new()`);
+        if (item.iconName) lines.push(`\t:setName("${escStr(item.iconName)}")`);
+
+        // Labels per state
+        if (d.label) lines.push(`\t:setLabel("${escStr(d.label)}", "Deselected")`);
+        if (s.label) lines.push(`\t:setLabel("${escStr(s.label)}", "Selected")`);
+        if (vw.label) lines.push(`\t:setLabel("${escStr(vw.label)}", "Viewing")`);
+
+        // Images per state
+        if (d.image) lines.push(`\t:setImage(${fmtAsset(d.image)}, "Deselected")`);
+        if (s.image) lines.push(`\t:setImage(${fmtAsset(s.image)}, "Selected")`);
+        if (vw.image) lines.push(`\t:setImage(${fmtAsset(vw.image)}, "Viewing")`);
+
+        if (item.align !== 'Left') lines.push(`\t:align("${item.align}")`);
+        if (item.order !== 1) lines.push(`\t:setOrder(${item.order})`);
+        if (item.width > 0) lines.push(`\t:setWidth(${item.width})`);
+        if (item.font !== 'BuilderSans') lines.push(`\t:setTextFont("${item.font}")`);
+
+        if (item.caption) lines.push(`\t:setCaption("${escStr(item.caption)}")`);
         if (item.captionHint) {
-            const hintKey = item.captionHint.includes('Enum.KeyCode') ? item.captionHint : `Enum.KeyCode.${item.captionHint.toUpperCase()}`;
-            out.push(`\t:setCaptionHint(${hintKey})`);
+            const hk = item.captionHint.includes('Enum.KeyCode') ? item.captionHint : `Enum.KeyCode.${item.captionHint.toUpperCase()}`;
+            lines.push(`\t:setCaptionHint(${hk})`);
         }
-        if (item.align && item.align !== 'Left') out.push(`\t:align("${item.align}")`);
-        if (item.order && item.order !== 1) out.push(`\t:setOrder(${item.order})`);
-        if (item.width && item.width > 0) out.push(`\t:setWidth(${item.width})`);
-        if (item.cornerRadius !== 22) out.push(`\t:setCornerRadius(0, ${item.cornerRadius})`);
-        if (item.imageScale !== 0.5) out.push(`\t:setImageScale(${item.imageScale})`);
-        if (item.textFont && item.textFont !== 'BuilderSans') out.push(`\t:setTextFont("${item.textFont}")`);
-        if (item.notice && item.notice > 0) out.push(`\t:notify(${item.notice})`);
+        if (item.notice > 0) lines.push(`\t:notify(${item.notice})`);
         if (item.toggleKey) {
             const tk = item.toggleKey.includes('Enum.KeyCode') ? item.toggleKey : `Enum.KeyCode.${item.toggleKey.toUpperCase()}`;
-            out.push(`\t:bindToggleKey(${tk})`);
-        }
-        if (!item.autoDeselect) out.push(`\t:autoDeselect(false)`);
-        if (item.oneClick) out.push(`\t:oneClick(true)`);
-        if (item.locked) out.push(`\t:lock()`);
-        if (!item.enabled) out.push(`\t:setEnabled(false)`);
-
-        // Theme modifications if customized
-        const mods = [];
-        if (item.bgColor !== '#121215') mods.push(`\t\t{"Widget", "BackgroundColor3", Color3.fromRGB(${hexToRgbTuple(item.bgColor)}), "Deselected"}`);
-        if (item.bgTrans !== 0.3) mods.push(`\t\t{"Widget", "BackgroundTransparency", ${item.bgTrans}, "Deselected"}`);
-        if (item.textColor !== '#ffffff') mods.push(`\t\t{"IconLabel", "TextColor3", Color3.fromRGB(${hexToRgbTuple(item.textColor)}), "Deselected"}`);
-        if (item.selBgColor !== '#ffffff') mods.push(`\t\t{"Widget", "BackgroundColor3", Color3.fromRGB(${hexToRgbTuple(item.selBgColor)}), "Selected"}`);
-        if (item.selBgTrans !== 0.1) mods.push(`\t\t{"Widget", "BackgroundTransparency", ${item.selBgTrans}, "Selected"}`);
-        if (item.selTextColor !== '#121215') mods.push(`\t\t{"IconLabel", "TextColor3", Color3.fromRGB(${hexToRgbTuple(item.selTextColor)}), "Selected"}`);
-
-        if (mods.length > 0) {
-            out.push(`\t:modifyTheme({\n${mods.join(',\n')}\n\t})`);
+            lines.push(`\t:bindToggleKey(${tk})`);
         }
 
-        // Dropdown
-        const drops = item.dropdown ? item.dropdown.split(',').map(s => s.trim()).filter(Boolean) : [];
+        if (!item.autoDeselect) lines.push(`\t:autoDeselect(false)`);
+        if (item.oneClick) lines.push(`\t:oneClick(true)`);
+        if (item.locked) lines.push(`\t:lock()`);
+        if (!item.enabled) lines.push(`\t:setEnabled(false)`);
+
+        // Per-state modifyTheme
+        const themeMods = [];
+        const statesList = [
+            { name: 'Deselected', data: d, defBg: '#121215', defTrans: 0.3, defTxt: '#ffffff', defStroke: '#ffffff', defStrokeT: 0.92 },
+            { name: 'Selected', data: s, defBg: '#ffffff', defTrans: 0.1, defTxt: '#121215', defStroke: '#ffffff', defStrokeT: 0.85 },
+            { name: 'Viewing', data: vw, defBg: '#22232a', defTrans: 0.2, defTxt: '#ffffff', defStroke: '#818cf8', defStrokeT: 0.4 }
+        ];
+
+        statesList.forEach(st => {
+            const stData = st.data;
+            if (stData.bgColor !== st.defBg) {
+                themeMods.push(`\t\t{"Widget", "BackgroundColor3", Color3.fromRGB(${hexToRgbString(stData.bgColor)}), "${st.name}"}`);
+            }
+            if (stData.bgTrans !== st.defTrans) {
+                themeMods.push(`\t\t{"Widget", "BackgroundTransparency", ${stData.bgTrans}, "${st.name}"}`);
+            }
+            if (stData.textColor !== st.defTxt) {
+                themeMods.push(`\t\t{"IconLabel", "TextColor3", Color3.fromRGB(${hexToRgbString(stData.textColor)}), "${st.name}"}`);
+                themeMods.push(`\t\t{"IconImage", "ImageColor3", Color3.fromRGB(${hexToRgbString(stData.textColor)}), "${st.name}"}`);
+            }
+            if (stData.strokeColor !== st.defStroke) {
+                themeMods.push(`\t\t{"WidgetBorder", "Color", Color3.fromRGB(${hexToRgbString(stData.strokeColor)}), "${st.name}"}`);
+            }
+            if (stData.strokeTrans !== st.defStrokeT) {
+                themeMods.push(`\t\t{"WidgetBorder", "Transparency", ${stData.strokeTrans}, "${st.name}"}`);
+            }
+            if (stData.corner !== 18) {
+                themeMods.push(`\t\t{"WidgetCorner", "CornerRadius", UDim.new(0, ${stData.corner}), "${st.name}"}`);
+            }
+            if (stData.imgScale !== 0.5) {
+                themeMods.push(`\t\t{"IconImageScale", "Value", ${stData.imgScale}, "${st.name}"}`);
+            }
+        });
+
+        if (themeMods.length > 0) {
+            lines.push(`\t:modifyTheme({\n${themeMods.join(',\n')}\n\t})`);
+        }
+
+        const drops = item.dropdown ? item.dropdown.split(',').map(x => x.trim()).filter(Boolean) : [];
         if (drops.length > 0) {
-            const dCode = drops.map(d => `\t\tIcon.new():setLabel("${escLuau(d)}")`).join(',\n');
-            out.push(`\t:setDropdown({\n${dCode}\n\t})`);
+            const dStr = drops.map(x => `\t\tIcon.new():setLabel("${escStr(x)}")`).join(',\n');
+            lines.push(`\t:setDropdown({\n${dStr}\n\t})`);
         }
 
-        // Horizontal Menu
-        const menus = item.menu ? item.menu.split(',').map(s => s.trim()).filter(Boolean) : [];
+        const menus = item.menu ? item.menu.split(',').map(x => x.trim()).filter(Boolean) : [];
         if (menus.length > 0) {
-            const mCode = menus.map(m => `\t\tIcon.new():setLabel("${escLuau(m)}")`).join(',\n');
-            out.push(`\t:setMenu({\n${mCode}\n\t})`);
+            const mStr = menus.map(x => `\t\tIcon.new():setLabel("${escStr(x)}")`).join(',\n');
+            lines.push(`\t:setMenu({\n${mStr}\n\t})`);
         }
 
-        // Bind ScreenGui or default event listener
         if (item.bindGui) {
-            const gName = escLuau(item.bindGui);
-            out.push(``);
-            out.push(`local targetGui_${v} = playerGui:FindFirstChild("${gName}", true)`);
-            out.push(`if targetGui_${v} then`);
-            out.push(`\t${v}:bindToggleItem(targetGui_${v})`);
-            out.push(`end`);
+            const g = escStr(item.bindGui);
+            lines.push(``);
+            lines.push(`local gui_${v} = playerGui:FindFirstChild("${g}", true)`);
+            lines.push(`if gui_${v} then`);
+            lines.push(`\t${v}:bindToggleItem(gui_${v})`);
+            lines.push(`end`);
         } else {
-            out.push(``);
-            out.push(`${v}.toggled:Connect(function(isSelected)`);
-            out.push(`\tprint("${v} state:", isSelected)`);
-            out.push(`end)`);
+            lines.push(``);
+            lines.push(`${v}.toggled:Connect(function(isSelected)`);
+            lines.push(`\tprint("${v} toggled:", isSelected)`);
+            lines.push(`end)`);
         }
-
-        out.push(``);
+        lines.push(``);
     });
 
-    return out.join('\n');
+    return lines.join('\n');
 }
 
-function markCodeDirty() {
-    isCodeDirty = true;
-    setSyncBadge(true);
+function onCodeTyped() {
+    codeEditedManually = true;
+    setSyncText(true);
 }
 
-function setSyncBadge(dirty) {
-    const badge = document.getElementById('syncBadge');
-    if (dirty) {
-        badge.innerHTML = `<span class="dot amber"></span><span>Diedit manual — Klik "Sync ke Preview" untuk update visual</span>`;
-    } else {
-        badge.innerHTML = `<span class="dot green"></span><span>Auto-synced dengan Properties</span>`;
-    }
+function setSyncText(dirty) {
+    document.getElementById('syncStatus').textContent = dirty
+        ? 'Diedit manual — Klik "Sync ke Preview"'
+        : 'Auto-synced dengan Properties';
 }
 
-function syncCodeToProps() {
-    const code = document.getElementById('luauCodeArea').value;
-    const segments = code.split(/local\s+([a-zA-Z0-9_]+)\s*=\s*Icon\.new\(\)/g);
-    if (segments.length < 3) {
-        showToast('Tidak ditemukan blok Icon.new() di script.');
+function parseCodeToState() {
+    const code = document.getElementById('codeArea').value;
+    const parts = code.split(/local\s+([a-zA-Z0-9_]+)\s*=\s*Icon\.new\(\)/g);
+    if (parts.length < 3) {
+        showToast('Tidak ada blok Icon.new() ditemukan');
         return;
     }
+    const nextIcons = [];
+    for (let i = 1; i < parts.length; i += 2) {
+        const varName = parts[i];
+        const body = parts[i + 1] || '';
+        const old = icons.find(ic => ic.varName === varName);
 
-    const updated = [];
-    for (let i = 1; i < segments.length; i += 2) {
-        const varName = segments[i];
-        const body = segments[i + 1] || '';
-        const prev = icons.find(ic => ic.varName === varName);
-
-        const labelM = body.match(/:setLabel\("([^"]*)"\)/);
-        const labelSelM = body.match(/:setLabel\("([^"]*)",\s*"Selected"\)/);
-        const imgM = body.match(/:setImage\(([^,)]+)\)/);
-        const capM = body.match(/:setCaption\("([^"]*)"\)/);
+        const lblD = body.match(/:setLabel\("([^"]*)"(?:,\s*"Deselected")?\)/);
+        const lblS = body.match(/:setLabel\("([^"]*)",\s*"Selected"\)/);
+        const imgD = body.match(/:setImage\(([^,)]+)(?:,\s*"Deselected")?\)/);
+        const imgS = body.match(/:setImage\(([^,)]+),\s*"Selected"\)/);
         const alignM = body.match(/:align\("([^"]*)"\)/);
         const orderM = body.match(/:setOrder\((\d+)\)/);
-        const widthM = body.match(/:setWidth\((\d+)\)/);
-        const noticeM = body.match(/:notify\((\d+)\)/);
-        const oneClickM = /:oneClick\(true\)/.test(body);
-        const autoDeselectFalse = /:autoDeselect\(false\)/.test(body);
-        const lockedM = /:lock\(\)/.test(body);
 
-        let dropdownStr = '';
-        const dropMatch = body.match(/:setDropdown\(\{([\s\S]*?)\}\)/);
-        if (dropMatch) {
-            dropdownStr = [...dropMatch[1].matchAll(/:setLabel\("([^"]*)"\)/g)].map(m => m[1]).join(', ');
-        }
+        const st = old ? JSON.parse(JSON.stringify(old.states)) : createDefaultStates();
+        if (lblD) st.Deselected.label = lblD[1];
+        if (lblS) st.Selected.label = lblS[1];
+        if (imgD) st.Deselected.image = imgD[1].replace(/["']/g, '').trim();
+        if (imgS) st.Selected.image = imgS[1].replace(/["']/g, '').trim();
 
-        let menuStr = '';
-        const menuMatch = body.match(/:setMenu\(\{([\s\S]*?)\}\)/);
-        if (menuMatch) {
-            menuStr = [...menuMatch[1].matchAll(/:setLabel\("([^"]*)"\)/g)].map(m => m[1]).join(', ');
-        }
-
-        const rawImg = imgM ? imgM[1].replace(/["']/g, '').trim() : '';
-
-        updated.push({
-            id: prev ? prev.id : 'tb_' + Date.now() + '_' + i,
+        nextIcons.push({
+            id: old ? old.id : 'ic_' + Date.now() + '_' + i,
             varName,
-            iconName: prev ? prev.iconName : '',
-            label: labelM ? labelM[1] : '',
-            labelSelected: labelSelM ? labelSelM[1] : '',
-            image: rawImg,
-            imageSelected: prev ? prev.imageSelected : '',
-            emoji: prev && prev.image === rawImg ? prev.emoji : (rawImg ? '🖼️' : '✨'),
+            iconName: old ? old.iconName : '',
+            emoji: old ? old.emoji : (st.Deselected.image ? '🖼️' : '✨'),
             align: alignM ? alignM[1] : 'Left',
             order: orderM ? parseInt(orderM[1]) : 1,
-            width: widthM ? parseInt(widthM[1]) : 0,
-            cornerRadius: prev ? prev.cornerRadius : 22,
-            imageScale: prev ? prev.imageScale : 0.5,
-            textFont: prev ? prev.textFont : 'BuilderSans',
-            caption: capM ? capM[1] : '',
-            captionHint: prev ? prev.captionHint : '',
-            notice: noticeM ? parseInt(noticeM[1]) : 0,
-            toggleKey: prev ? prev.toggleKey : '',
-            bindGui: prev ? prev.bindGui : '',
-            dropdown: dropdownStr,
-            menu: menuStr,
-            bgColor: prev ? prev.bgColor : '#121215',
-            bgTrans: prev ? prev.bgTrans : 0.3,
-            textColor: prev ? prev.textColor : '#ffffff',
-            selBgColor: prev ? prev.selBgColor : '#ffffff',
-            selBgTrans: prev ? prev.selBgTrans : 0.1,
-            selTextColor: prev ? prev.selTextColor : '#121215',
-            autoDeselect: !autoDeselectFalse,
-            oneClick: oneClickM,
-            locked: lockedM,
+            width: old ? old.width : 0,
+            font: old ? old.font : 'BuilderSans',
+            caption: old ? old.caption : '',
+            captionHint: old ? old.captionHint : '',
+            notice: old ? old.notice : 0,
+            toggleKey: old ? old.toggleKey : '',
+            bindGui: old ? old.bindGui : '',
+            dropdown: old ? old.dropdown : '',
+            menu: old ? old.menu : '',
+            autoDeselect: old ? old.autoDeselect : true,
+            oneClick: old ? old.oneClick : false,
+            locked: old ? old.locked : false,
             enabled: true,
-            isSelected: false
+            activePreviewState: 'Deselected',
+            states: st
         });
     }
-
-    if (updated.length > 0) {
-        icons = updated;
-        if (!icons.some(i => i.id === selectedIconId)) selectedIconId = icons[0].id;
-        isCodeDirty = false;
-        setSyncBadge(false);
-        renderTopbarPreview();
-        renderBottomStrip();
-        populatePropertiesForm();
-        showToast('Preview & Properties berhasil disinkronkan!');
+    if (nextIcons.length > 0) {
+        icons = nextIcons;
+        selectedId = icons[0].id;
+        codeEditedManually = false;
+        setSyncText(false);
+        renderAll();
+        showToast('Preview diperbarui dari Script!');
     }
 }
 
-function copyScript() {
-    const code = document.getElementById('luauCodeArea').value;
-    navigator.clipboard.writeText(code).then(() => {
+function copyLuau() {
+    navigator.clipboard.writeText(document.getElementById('codeArea').value).then(() => {
         showToast('Script Luau berhasil di-copy!');
     });
 }
 
-function generateStudioCommand() {
-    const userCode = document.getElementById('luauCodeArea').value;
+function getStudioCommand() {
+    const src = document.getElementById('codeArea').value;
     return `-- Jalankan di Command Bar Roblox Studio (View > Command Bar)
 local RS = game:GetService("ReplicatedStorage")
 local SPS = game:GetService("StarterPlayer"):WaitForChild("StarterPlayerScripts")
@@ -720,7 +789,7 @@ if not RS:FindFirstChild("Icon") then
         local mod = objs[1]:FindFirstChild("Icon", true) or objs[1]
         mod.Name = "Icon"
         mod.Parent = RS
-        print("[TopbarPlus Maker] Module Icon berhasil dipasang ke ReplicatedStorage!")
+        print("[TopbarPlus Maker] Module Icon berhasil dipasang!")
     else
         warn("[TopbarPlus Maker] Masukkan Module Icon secara manual ke ReplicatedStorage.")
     end
@@ -730,35 +799,32 @@ local old = SPS:FindFirstChild("TopbarSetup")
 if old then old:Destroy() end
 local ls = Instance.new("LocalScript")
 ls.Name = "TopbarSetup"
-ls.Source = [==[${userCode}]==]
+ls.Source = [==[${src}]==]
 ls.Parent = SPS
 print("[TopbarPlus Maker] TopbarSetup berhasil dibuat!")`;
 }
 
-function openStudioModal() {
-    document.getElementById('studioCmdBox').textContent = generateStudioCommand();
-    document.getElementById('studioModal').classList.add('open');
+function openExportModal() {
+    document.getElementById('cmdBox').textContent = getStudioCommand();
+    document.getElementById('exportModal').classList.add('open');
 }
 
-function closeStudioModal() {
-    document.getElementById('studioModal').classList.remove('open');
+function closeExportModal() {
+    document.getElementById('exportModal').classList.remove('open');
 }
 
-function copyStudioCommand() {
-    navigator.clipboard.writeText(generateStudioCommand()).then(() => {
-        showToast('Command Bar Installer di-copy! Paste di Studio.');
+function copyCommandBar() {
+    navigator.clipboard.writeText(getStudioCommand()).then(() => {
+        showToast('Command Bar di-copy! Paste di Roblox Studio.');
     });
 }
 
-function downloadLua() {
-    const code = document.getElementById('luauCodeArea').value;
-    const blob = new Blob([code], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
+function downloadLuaFile() {
+    const blob = new Blob([document.getElementById('codeArea').value], { type: 'text/plain' });
     const a = document.createElement('a');
-    a.href = url;
+    a.href = URL.createObjectURL(blob);
     a.download = 'TopbarSetup.client.lua';
     a.click();
-    URL.revokeObjectURL(url);
     showToast('File TopbarSetup.client.lua didownload!');
 }
 
@@ -766,9 +832,8 @@ function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
-    clearTimeout(window._tTimer);
-    window._tTimer = setTimeout(() => t.classList.remove('show'), 2300);
+    clearTimeout(window._tt);
+    window._tt = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-// Boot
 renderAll();
