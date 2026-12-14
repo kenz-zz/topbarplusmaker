@@ -38,33 +38,35 @@
             <div class="landscape-stage theme-sky" id="landscapeStage">
                 <div class="stage-grid"></div>
 
-                <!-- Roblox Topbar SafeArea (Single-row, never wraps vertically, overflows into fixedMenu pill) -->
+                <!-- Roblox Topbar SafeArea (Single-row, never wraps vertically) -->
                 <div class="rblx-topbar" id="rblxTopbar">
                     <!-- LEFT CLUSTER -->
                     <div class="rblx-cluster left" id="clusterLeft">
-                        <!-- 1. Standalone Roblox Tilt Menu Button (Separated!) -->
-                        <div class="rblx-core-solo" title="Roblox Menu (Standalone)">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                        <!-- 1. Standalone Roblox Tilt Button -->
+                        <div class="rblx-core-solo" title="Roblox Menu">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M5.164 0L.16 18.928 18.836 24 23.84 5.072 5.164 0zm8.747 15.354l-5.219-1.417 1.399-5.29 5.22 1.418-1.4 5.289z"/>
                             </svg>
                         </div>
 
-                        <!-- 2. Unibar Pill (Menu / Chat / More grouped together!) -->
-                        <div class="rblx-unibar-pill" title="CoreGui Unibar (Chat & Controls)">
-                            <div class="unibar-slot">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        <!-- 2. Unibar Pill: Hamburger Menu on LEFT, Chat on RIGHT -->
+                        <div class="rblx-unibar-pill" title="CoreGui Unibar (Menu & Chat)">
+                            <div class="unibar-slot" title="Menu (Hamburger)">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                                    <line x1="4" y1="7" x2="20" y2="7"/>
+                                    <line x1="4" y1="12" x2="20" y2="12"/>
+                                    <line x1="4" y1="17" x2="20" y2="17"/>
                                 </svg>
                             </div>
                             <div class="unibar-sep"></div>
-                            <div class="unibar-slot">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                                    <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
+                            <div class="unibar-slot" title="Chat">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                                 </svg>
                             </div>
                         </div>
 
-                        <!-- Dynamic Left Icons Container -->
+                        <!-- Dynamic Left TopbarPlus Icons -->
                         <div class="dynamic-icons" id="leftIcons"></div>
                     </div>
 
@@ -76,11 +78,13 @@
                     <!-- RIGHT CLUSTER -->
                     <div class="rblx-cluster right" id="clusterRight">
                         <div class="dynamic-icons" id="rightIcons"></div>
-                        <!-- Overflow fixedMenu Pill (Appears automatically when topbar width is full) -->
+                        <!-- Overflow fixedMenu Pill (Appears only when screen truly overflows) -->
                         <div class="fixed-menu-wrap" id="fixedMenuWrap" style="display:none;">
                             <button class="tb-pill icon-only" id="fixedMenuBtn" onclick="toggleFixedMenu(event)" title="TopbarPlus Overflow Menu">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                                    <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                                    <line x1="4" y1="7" x2="20" y2="7"/>
+                                    <line x1="4" y1="12" x2="20" y2="12"/>
+                                    <line x1="4" y1="17" x2="20" y2="17"/>
                                 </svg>
                             </button>
                             <div class="tb-dropdown align-right-drop" id="fixedMenuDropdown" style="display:none;"></div>
@@ -88,7 +92,7 @@
                     </div>
                 </div>
 
-                <!-- Simulated ScreenGui Window (when bindToggleItem is triggered) -->
+                <!-- Simulated ScreenGui Window -->
                 <div class="sim-window" id="simWindow" style="display:none;">
                     <div class="sim-window-bar">
                         <span id="simWindowName">ScreenGui</span>
@@ -118,7 +122,6 @@
 
                 <!-- State Preview Selector (Deselected / Selected / Viewing) -->
                 <div class="state-switcher" id="stateSwitcherBox">
-                    <span class="state-label">State:</span>
                     <button class="state-btn active" data-state="Deselected" onclick="setEditState('Deselected', this)">Deselected</button>
                     <button class="state-btn" data-state="Selected" onclick="setEditState('Selected', this)">Selected</button>
                     <button class="state-btn" data-state="Viewing" onclick="setEditState('Viewing', this)">Viewing</button>
@@ -161,11 +164,11 @@
                             </div>
 
                             <div class="preset-row">
-                                <button type="button" class="pill-chip" onclick="applyPreset('11419709766', '🛒')">🛒 Shop</button>
-                                <button type="button" class="pill-chip" onclick="applyPreset('11419713314', '⚙️')">⚙️ Settings</button>
-                                <button type="button" class="pill-chip" onclick="applyPreset('11419714821', '🎒')">🎒 Bag</button>
-                                <button type="button" class="pill-chip" onclick="applyPreset('11419717444', '🎵')">🎵 Music</button>
-                                <button type="button" class="pill-chip" onclick="applyPreset('', '')">🚫 Clear</button>
+                                <button type="button" class="pill-chip" onclick="applyPreset('11419709766', 'shop')">Shop</button>
+                                <button type="button" class="pill-chip" onclick="applyPreset('11419713314', 'settings')">Settings</button>
+                                <button type="button" class="pill-chip" onclick="applyPreset('11419714821', 'bag')">Bag</button>
+                                <button type="button" class="pill-chip" onclick="applyPreset('11419717444', 'music')">Music</button>
+                                <button type="button" class="pill-chip" onclick="applyPreset('', '')">Clear</button>
                             </div>
                         </div>
                     </details>

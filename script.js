@@ -1,4 +1,13 @@
-// TopbarPlus Maker v3.5.0 — Per-State Theme, Landscape Preview & Auto-Overflow fixedMenu
+// TopbarPlus Maker v3.5.0 — Authentic CoreGui Layout, Crisp Vector Icons & Full State Preview
+
+const VECTOR_ICONS = {
+    shop: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>',
+    settings: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    bag: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+    music: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    image: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+    star: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+};
 
 function createDefaultStates(overrides = {}) {
     return {
@@ -10,7 +19,7 @@ function createDefaultStates(overrides = {}) {
             textColor: '#ffffff',
             strokeColor: '#ffffff',
             strokeTrans: 0.92,
-            corner: 18,
+            corner: 17,
             imgScale: 0.5
         },
         Selected: {
@@ -21,18 +30,18 @@ function createDefaultStates(overrides = {}) {
             textColor: '#121215',
             strokeColor: '#ffffff',
             strokeTrans: 0.85,
-            corner: 18,
+            corner: 17,
             imgScale: 0.5
         },
         Viewing: {
-            label: '',
-            image: '',
-            bgColor: '#22232a',
-            bgTrans: 0.2,
+            label: overrides.labelViewing ?? '',
+            image: overrides.imageViewing ?? '',
+            bgColor: '#252730',
+            bgTrans: 0.18,
             textColor: '#ffffff',
             strokeColor: '#818cf8',
-            strokeTrans: 0.4,
-            corner: 18,
+            strokeTrans: 0.35,
+            corner: 17,
             imgScale: 0.55
         }
     };
@@ -43,7 +52,7 @@ let icons = [
         id: 'ic_1',
         varName: 'shopIcon',
         iconName: 'Shop',
-        emoji: '🛒',
+        iconType: 'shop',
         align: 'Left',
         order: 1,
         width: 0,
@@ -66,7 +75,7 @@ let icons = [
         id: 'ic_2',
         varName: 'settingsIcon',
         iconName: 'Settings',
-        emoji: '⚙️',
+        iconType: 'settings',
         align: 'Right',
         order: 1,
         width: 0,
@@ -117,8 +126,9 @@ function setBgTheme(name, btn) {
 
 function setEditState(stateName, btn) {
     currentEditState = stateName;
-    document.querySelectorAll('.state-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
+    document.querySelectorAll('.state-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.state === stateName);
+    });
 
     const activeIcon = icons.find(i => i.id === selectedId);
     if (activeIcon) {
@@ -141,6 +151,16 @@ function renderAll() {
     }
 }
 
+function getSvgMarkup(item, effectiveImage) {
+    if (item.iconType && VECTOR_ICONS[item.iconType]) {
+        return VECTOR_ICONS[item.iconType];
+    }
+    if (effectiveImage) {
+        return VECTOR_ICONS.image;
+    }
+    return '';
+}
+
 function buildPillElement(item) {
     const node = document.createElement('div');
     node.className = 'tb-node';
@@ -149,13 +169,13 @@ function buildPillElement(item) {
     const row = document.createElement('div');
     row.className = 'tb-row';
 
-    // Determine effective state visual (fallback to Deselected if Selected/Viewing label/image empty)
     const baseState = item.states.Deselected;
     const curState = item.states[item.activePreviewState] || baseState;
 
     const effectiveLabel = curState.label !== '' ? curState.label : baseState.label;
     const effectiveImage = curState.image !== '' ? curState.image : baseState.image;
-    const hasGraphic = Boolean(item.emoji || effectiveImage);
+    const svgHtml = getSvgMarkup(item, effectiveImage);
+    const hasGraphic = Boolean(svgHtml);
     const isIconOnly = !effectiveLabel && hasGraphic;
 
     const pill = document.createElement('div');
@@ -167,14 +187,14 @@ function buildPillElement(item) {
         !item.enabled ? 'is-disabled' : ''
     ].filter(Boolean).join(' ');
 
-    // Apply exact modifyTheme styles for activePreviewState
+    // Apply current state theme (Deselected / Selected / Viewing)
     pill.style.backgroundColor = hexToRgba(curState.bgColor, curState.bgTrans);
     pill.style.color = curState.textColor;
     pill.style.borderColor = hexToRgba(curState.strokeColor, curState.strokeTrans);
     pill.style.borderRadius = `${curState.corner}px`;
     if (item.width > 0) pill.style.minWidth = `${item.width}px`;
 
-    // Hover Viewing state preview
+    // Hover Viewing state preview when currently in Deselected
     pill.onmouseenter = () => {
         if (item.activePreviewState === 'Deselected') {
             const v = item.states.Viewing;
@@ -211,7 +231,6 @@ function buildPillElement(item) {
             syncStateButtonsUI(nextState);
         }
 
-        // Toggle simulated ScreenGui
         const win = document.getElementById('simWindow');
         if (item.bindGui && item.activePreviewState === 'Selected') {
             document.getElementById('simWindowName').textContent = item.bindGui;
@@ -223,17 +242,13 @@ function buildPillElement(item) {
         renderAll();
     };
 
-    const iconSize = Math.round(15 * (curState.imgScale / 0.5));
-    if (item.emoji) {
-        const sp = document.createElement('span');
-        sp.style.fontSize = `${Math.max(11, Math.min(20, iconSize))}px`;
-        sp.textContent = item.emoji;
-        pill.appendChild(sp);
-    } else if (effectiveImage) {
-        const sp = document.createElement('span');
-        sp.style.fontSize = `${Math.max(11, Math.min(20, iconSize))}px`;
-        sp.textContent = '🖼️';
-        pill.appendChild(sp);
+    if (hasGraphic) {
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'tb-svg-icon';
+        const scaleRatio = curState.imgScale / 0.5;
+        iconSpan.style.transform = `scale(${Math.max(0.7, Math.min(1.4, scaleRatio))})`;
+        iconSpan.innerHTML = svgHtml;
+        pill.appendChild(iconSpan);
     }
 
     if (effectiveLabel) {
@@ -325,14 +340,15 @@ function renderTopbar() {
         else leftBox.appendChild(el);
     });
 
-    // Overflow Detection: If topbar elements exceed landscape stage width, pack overflow into fixedMenu!
+    // Accurate Overflow Detection (only triggers when content genuinely exceeds stage width)
+    const stageEl = document.getElementById('landscapeStage');
     const topbarEl = document.getElementById('rblxTopbar');
-    const stageWidth = topbarEl.clientWidth - 24;
+    const maxAllowed = stageEl.clientWidth;
     const overflowItems = [];
 
-    const checkOverflow = () => topbarEl.scrollWidth > stageWidth;
+    const isOverflowing = () => topbarEl.scrollWidth > maxAllowed + 2;
 
-    if (checkOverflow()) {
+    if (isOverflowing()) {
         fixedWrap.style.display = 'block';
         const candidates = [
             ...Array.from(rightBox.children).reverse(),
@@ -341,7 +357,7 @@ function renderTopbar() {
         ];
 
         for (const node of candidates) {
-            if (!checkOverflow()) break;
+            if (!isOverflowing()) break;
             const id = node.dataset.iconId;
             const iconObj = icons.find(i => i.id === id);
             if (iconObj) overflowItems.unshift(iconObj);
@@ -355,7 +371,7 @@ function renderTopbar() {
             const row = document.createElement('div');
             row.className = 'tb-drop-item';
             const lbl = ov.states.Deselected.label || ov.varName;
-            row.textContent = `${ov.emoji || '🔹'} ${lbl}`;
+            row.textContent = lbl;
             row.onclick = (e) => {
                 e.stopPropagation();
                 selectedId = ov.id;
@@ -394,7 +410,8 @@ function renderIconTabs() {
     icons.forEach(item => {
         const tab = document.createElement('div');
         tab.className = `icon-tab ${item.id === selectedId ? 'active' : ''}`;
-        tab.textContent = `${item.emoji || '🔹'} ${item.varName}`;
+        const displayLabel = item.states.Deselected.label ? `${item.varName} (${item.states.Deselected.label})` : item.varName;
+        tab.textContent = displayLabel;
         tab.onclick = () => {
             selectedId = item.id;
             currentEditState = item.activePreviewState;
@@ -469,7 +486,7 @@ function updateStateField(key, val) {
     if (!st) return;
 
     if (key === 'image' && val !== st.image && currentEditState === 'Deselected') {
-        item.emoji = val ? '🖼️' : '';
+        item.iconType = val ? 'image' : '';
     }
     st[key] = val;
 
@@ -484,11 +501,11 @@ function updateStateField(key, val) {
     document.getElementById('codeArea').value = generateLuau();
 }
 
-function applyPreset(assetId, emoji) {
+function applyPreset(assetId, iconType) {
     const item = icons.find(i => i.id === selectedId);
     if (!item) return;
     item.states[currentEditState].image = assetId;
-    if (currentEditState === 'Deselected') item.emoji = emoji;
+    if (currentEditState === 'Deselected') item.iconType = iconType;
     codeEditedManually = false;
     renderAll();
 }
@@ -500,7 +517,16 @@ function resetTheme() {
     const imgD = item.states.Deselected.image;
     const lblS = item.states.Selected.label;
     const imgS = item.states.Selected.image;
-    item.states = createDefaultStates({ label: lblD, image: imgD, labelSelected: lblS, imageSelected: imgS });
+    const lblV = item.states.Viewing.label;
+    const imgV = item.states.Viewing.image;
+    item.states = createDefaultStates({
+        label: lblD,
+        image: imgD,
+        labelSelected: lblS,
+        imageSelected: imgS,
+        labelViewing: lblV,
+        imageViewing: imgV
+    });
     codeEditedManually = false;
     renderAll();
     showToast('Theme di-reset ke default TopbarPlus v3');
@@ -513,7 +539,7 @@ function addNewIcon() {
         id,
         varName: `icon${n}`,
         iconName: '',
-        emoji: '✨',
+        iconType: 'star',
         align: 'Left',
         order: n,
         width: 0,
@@ -600,12 +626,10 @@ function generateLuau() {
         lines.push(`local ${v} = Icon.new()`);
         if (item.iconName) lines.push(`\t:setName("${escStr(item.iconName)}")`);
 
-        // Labels per state
         if (d.label) lines.push(`\t:setLabel("${escStr(d.label)}", "Deselected")`);
         if (s.label) lines.push(`\t:setLabel("${escStr(s.label)}", "Selected")`);
         if (vw.label) lines.push(`\t:setLabel("${escStr(vw.label)}", "Viewing")`);
 
-        // Images per state
         if (d.image) lines.push(`\t:setImage(${fmtAsset(d.image)}, "Deselected")`);
         if (s.image) lines.push(`\t:setImage(${fmtAsset(s.image)}, "Selected")`);
         if (vw.image) lines.push(`\t:setImage(${fmtAsset(vw.image)}, "Viewing")`);
@@ -631,12 +655,11 @@ function generateLuau() {
         if (item.locked) lines.push(`\t:lock()`);
         if (!item.enabled) lines.push(`\t:setEnabled(false)`);
 
-        // Per-state modifyTheme
         const themeMods = [];
         const statesList = [
             { name: 'Deselected', data: d, defBg: '#121215', defTrans: 0.3, defTxt: '#ffffff', defStroke: '#ffffff', defStrokeT: 0.92 },
             { name: 'Selected', data: s, defBg: '#ffffff', defTrans: 0.1, defTxt: '#121215', defStroke: '#ffffff', defStrokeT: 0.85 },
-            { name: 'Viewing', data: vw, defBg: '#22232a', defTrans: 0.2, defTxt: '#ffffff', defStroke: '#818cf8', defStrokeT: 0.4 }
+            { name: 'Viewing', data: vw, defBg: '#252730', defTrans: 0.18, defTxt: '#ffffff', defStroke: '#818cf8', defStrokeT: 0.35 }
         ];
 
         statesList.forEach(st => {
@@ -657,7 +680,7 @@ function generateLuau() {
             if (stData.strokeTrans !== st.defStrokeT) {
                 themeMods.push(`\t\t{"WidgetBorder", "Transparency", ${stData.strokeTrans}, "${st.name}"}`);
             }
-            if (stData.corner !== 18) {
+            if (stData.corner !== 17) {
                 themeMods.push(`\t\t{"WidgetCorner", "CornerRadius", UDim.new(0, ${stData.corner}), "${st.name}"}`);
             }
             if (stData.imgScale !== 0.5) {
@@ -726,6 +749,7 @@ function parseCodeToState() {
 
         const lblD = body.match(/:setLabel\("([^"]*)"(?:,\s*"Deselected")?\)/);
         const lblS = body.match(/:setLabel\("([^"]*)",\s*"Selected"\)/);
+        const lblV = body.match(/:setLabel\("([^"]*)",\s*"Viewing"\)/);
         const imgD = body.match(/:setImage\(([^,)]+)(?:,\s*"Deselected")?\)/);
         const imgS = body.match(/:setImage\(([^,)]+),\s*"Selected"\)/);
         const alignM = body.match(/:align\("([^"]*)"\)/);
@@ -734,6 +758,7 @@ function parseCodeToState() {
         const st = old ? JSON.parse(JSON.stringify(old.states)) : createDefaultStates();
         if (lblD) st.Deselected.label = lblD[1];
         if (lblS) st.Selected.label = lblS[1];
+        if (lblV) st.Viewing.label = lblV[1];
         if (imgD) st.Deselected.image = imgD[1].replace(/["']/g, '').trim();
         if (imgS) st.Selected.image = imgS[1].replace(/["']/g, '').trim();
 
@@ -741,7 +766,7 @@ function parseCodeToState() {
             id: old ? old.id : 'ic_' + Date.now() + '_' + i,
             varName,
             iconName: old ? old.iconName : '',
-            emoji: old ? old.emoji : (st.Deselected.image ? '🖼️' : '✨'),
+            iconType: old ? old.iconType : (st.Deselected.image ? 'image' : 'star'),
             align: alignM ? alignM[1] : 'Left',
             order: orderM ? parseInt(orderM[1]) : 1,
             width: old ? old.width : 0,
